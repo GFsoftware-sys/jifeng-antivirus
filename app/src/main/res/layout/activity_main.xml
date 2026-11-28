@@ -9,7 +9,7 @@
         android:layout_height="match_parent"
         android:clipToPadding="false"
         android:fillViewport="true"
-        android:paddingBottom="92dp"
+        android:paddingBottom="24dp"
         android:scrollbars="none">
 
     <LinearLayout
@@ -205,69 +205,4 @@
 
     </LinearLayout>
     </ScrollView>
-
-    <!-- Root 功能页：占位，真正的 Root 能力后续实现 -->
-    <LinearLayout
-        android:id="@+id/page_root"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:visibility="gone">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="111"
-            android:textColor="#C62828"
-            android:textSize="56sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="Root 功能（待实现）"
-            android:textColor="#8A8A8A"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <!-- 底部液态玻璃切换栏 -->
-    <LinearLayout
-        android:id="@+id/tab_bar"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_gravity="bottom"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/bg_liquid_glass_bar"
-        android:elevation="8dp"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:padding="5dp">
-
-        <TextView
-            android:id="@+id/tab_free"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="@drawable/bg_liquid_glass_pill"
-            android:elevation="2dp"
-            android:gravity="center"
-            android:text="免 Root"
-            android:textColor="#C62828"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tab_root"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="Root"
-            android:textColor="#6E6E6E"
-            android:textSize="14sp" />
-    </LinearLayout>
 </FrameLayout>

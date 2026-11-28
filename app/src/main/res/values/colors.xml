@@ -2,4 +2,5 @@
 <resources>
     <color name="status_on">#C62828</color>
     <color name="status_off">#8A8A8A</color>
+    <color name="ic_launcher_background">#0B0B0D</color>
 </resources>

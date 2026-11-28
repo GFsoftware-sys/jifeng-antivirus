@@ -52,7 +52,9 @@
 
     <application
         android:name=".GuiAppApplication"
+        android:icon="@mipmap/ic_launcher"
         android:label="疾风反病毒"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/AppTheme">
         <!-- 扩展模式：把内置的 AxManager 插件 ZIP 以 content:// 分享给 AxManager 安装 -->
         <provider

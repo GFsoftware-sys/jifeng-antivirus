@@ -20,49 +20,6 @@ public class MainActivity extends Activity {
     /** 程序化同步总开关状态时抑制监听回调，避免重复触发防护联动。 */
     private boolean syncing = false;
 
-    /**
-     * 顶部双入口切换：免 Root（现有全部功能） / Root（占位页，后续实现）。
-     * 底部液态玻璃切换栏，选中项为白色胶囊 + 红字加粗。
-     */
-    private void bindTopTabs() {
-        final View pageFree = findViewById(R.id.page_free);
-        final View pageRoot = findViewById(R.id.page_root);
-        final android.widget.TextView tabFree = findViewById(R.id.tab_free);
-        final android.widget.TextView tabRoot = findViewById(R.id.tab_root);
-
-        tabFree.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                pageFree.setVisibility(View.VISIBLE);
-                pageRoot.setVisibility(View.GONE);
-                tabFree.setBackgroundResource(R.drawable.bg_liquid_glass_pill);
-                tabFree.setElevation(getResources().getDisplayMetrics().density * 2);
-                tabFree.setTextColor(0xFFC62828);
-                tabFree.setTypeface(null, android.graphics.Typeface.BOLD);
-                tabRoot.setBackground(null);
-                tabRoot.setElevation(0);
-                tabRoot.setTextColor(0xFF6E6E6E);
-                tabRoot.setTypeface(null, android.graphics.Typeface.NORMAL);
-            }
-        });
-
-        tabRoot.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                pageFree.setVisibility(View.GONE);
-                pageRoot.setVisibility(View.VISIBLE);
-                tabRoot.setBackgroundResource(R.drawable.bg_liquid_glass_pill);
-                tabRoot.setElevation(getResources().getDisplayMetrics().density * 2);
-                tabRoot.setTextColor(0xFFC62828);
-                tabRoot.setTypeface(null, android.graphics.Typeface.BOLD);
-                tabFree.setBackground(null);
-                tabFree.setElevation(0);
-                tabFree.setTextColor(0xFF6E6E6E);
-                tabFree.setTypeface(null, android.graphics.Typeface.NORMAL);
-            }
-        });
-    }
-
     private void applyRealtimeBlur() {
         // 纯白背景不需要任何模糊：保留空实现，避免改动调用点
     }
@@ -73,7 +30,6 @@ public class MainActivity extends Activity {
         // 先开窗口模糊，再 setContentView，避免首帧闪一下不模糊的背景
         applyRealtimeBlur();
         setContentView(R.layout.activity_main);
-        bindTopTabs();
 
         // 未授权立即关闭总开关（联动关闭全部防护设置），再渲染界面
         ProtectionControl.ensureAuthorized(this);
