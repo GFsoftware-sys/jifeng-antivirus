@@ -1,0 +1,78 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.claire.guard'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.claire.guard'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=none'
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            // 模拟器调试保留四 ABI；发布包只打 arm64，减小体积
+            ndk {
+                abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+            }
+        }
+        release {
+            minifyEnabled true
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                    'proguard-rules.pro'
+            // 项目暂无 release keystore：用 debug 签名保证产物可直接安装/覆盖升级
+            signingConfig signingConfigs.debug
+            ndk {
+                abiFilters 'arm64-v8a'
+            }
+        }
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    kotlin {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+        }
+    }
+}
+
+dependencies {
+    // Dhizuku：保留原有的设备主人处置兜底
+    implementation 'io.github.iamr0s:Dhizuku-API:2.5.3'
+    // 真 OCR：ML Kit 中文离线文字识别
+    implementation 'com.google.mlkit:text-recognition-chinese:16.0.1'
+
+    // 内置 Stellar 特权栈（源码级 vendor，不依赖外部 Shizuku App）
+    implementation project(':api')
+    implementation project(':provider')
+    implementation project(':server')
+    implementation project(':manager')
+
+    // 进程管理悬浮窗：列表复用
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    // 反射 IActivityManager 需要豁免 hidden API 限制
+    implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
+}

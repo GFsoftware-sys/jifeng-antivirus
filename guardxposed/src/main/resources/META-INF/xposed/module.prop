@@ -1,0 +1,6 @@
+id=com.claire.guard.xposed
+name=疾风扩展模块
+version=1.0
+versionCode=1
+author=疾风
+description=在系统层阻止受保护应用被卸载、禁用、挂起或冻结，并保护疾风自身不被强停

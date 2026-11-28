@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 无线调试配对：常驻通知里输入配对码（Android 11+ 前台服务 specialUse） -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+
+    <application
+        android:extractNativeLibs="true"
+        android:directBootAware="true"
+        tools:targetApi="36">
+
+        <receiver
+            android:name=".receiver.StellarReceiver"
+            android:directBootAware="true"
+            android:enabled="true"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="roro.stellar.intent.action.REQUEST_BINDER" />
+            </intent-filter>
+        </receiver>
+
+        <provider
+            android:name=".StellarManagerProvider"
+            android:authorities="${applicationId}.stellar"
+            android:directBootAware="true"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- 无线调试配对（类 Shizuku）：搜索配对服务 → 通知栏输入 6 位配对码 →
+             自动授权 WRITE_SECURE_SETTINGS 并用 ADB 启动内置 Stellar 服务 -->
+        <service
+            android:name="roro.stellar.manager.adb.AdbPairingService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="wireless_adb_pairing" />
+        </service>
+
+        <meta-data
+            android:name="roro.stellar.permissions"
+            android:value="stellar" />
+    </application>
+
+</manifest>

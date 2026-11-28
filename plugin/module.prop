@@ -1,0 +1,7 @@
+id=jifeng_guard
+name=疾风防护增强
+version=1.3.0
+versionCode=5
+author=Claire Guard
+description=借助 AxManager 服务权限为疾风反病毒提供开机自启、进程保活、无障碍守护与系统核心应用恢复
+axeronPlugin=30000

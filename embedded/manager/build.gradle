@@ -1,0 +1,87 @@
+plugins {
+    id('com.android.library')
+    id('org.jetbrains.kotlin.android')
+    id('org.jetbrains.kotlin.plugin.compose')
+    id('com.google.devtools.ksp')
+    id('dev.rikka.tools.refine')
+}
+
+android {
+    namespace 'roro.stellar.manager'
+
+    defaultConfig {
+        // library 模块不复用 application 的 BuildConfig，显式补上 UI 引用的版本字段
+        buildConfigField "int", "VERSION_CODE", "1"
+        buildConfigField "String", "VERSION_NAME", "\"1.0\""
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+        }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=none'
+                abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+            }
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+        prefab true
+        compose true
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/jni/CMakeLists.txt'
+            version = "3.22.1+"
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    kotlin {
+        jvmToolchain(21)
+    }
+}
+
+configurations.configureEach {
+    exclude group: 'androidx.profileinstaller', module: 'profileinstaller'
+}
+
+dependencies {
+    implementation managerLibs.bundles.kotlinxCoroutines
+
+    implementation project(':server')
+    implementation project(':api')
+    implementation project(':provider')
+
+    implementation libs.hidden.compat
+    compileOnly libs.hidden.stub
+
+    implementation managerLibs.bundles.core
+    implementation managerLibs.bundles.lifecycle
+    implementation managerLibs.material
+
+    // Room（配置/命令/日志数据库，StellarManagerProvider 依赖）
+    implementation managerLibs.roomRuntime
+    implementation managerLibs.roomKtx
+    ksp managerLibs.roomCompiler
+
+    // libsu：StellarApplication 里配置 shell 默认 Builder（服务端侧使用）
+    implementation managerLibs.libsuCore
+    def composeBom = platform(managerLibs.composeBom)
+    implementation composeBom
+    implementation managerLibs.bundles.composeUi
+
+    implementation managerLibs.bundles.nativeCrypto
+    implementation managerLibs.appiconloader
+    implementation managerLibs.okhttp
+    implementation managerLibs.capsule
+    implementation managerLibs.composeMarkdown
+    implementation managerLibs.gson
+    implementation managerLibs.workRuntimeKtx
+}

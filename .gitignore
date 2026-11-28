@@ -1,0 +1,45 @@
+# ---------- 构建产物 ----------
+build/
+.cxx/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# ---------- IDE / 本机配置 ----------
+.idea/
+*.iml
+.vscode/
+local.properties
+
+# ---------- 本机工具与上游快照 ----------
+_sdk/
+_upstream/
+build_check/
+jifeng_APK/
+simulator/
+.trae/
+.trae-html-share-packages/
+.screenshots/
+
+# ---------- 病毒样本（严禁入库） ----------
+病毒样本/
+system service病毒样本/
+
+# ---------- 备份 / 日志 ----------
+/*.zip
+vendor/*.zip
+build_*.txt
+*.log
+
+# ---------- 签名与密钥 ----------
+*.jks
+*.keystore
+*.p12
+*.pem
+
+# ---------- 内部笔记 ----------
+短期目标.txt

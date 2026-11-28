@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 扁平 Pixel 方案（2026-10-19 由云母风改版）：白底、红色主色与红按钮、深色文字，元素纯色小圆角 -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#D32F2F</item>
+        <item name="android:colorPrimaryDark">#B71C1C</item>
+        <item name="android:colorAccent">#FF6659</item>
+        <item name="android:colorControlActivated">#FF6659</item>
+        <item name="android:colorBackground">#FFFFFF</item>
+        <item name="android:textColorPrimary">#212121</item>
+        <item name="android:textColorSecondary">#6E6E6E</item>
+        <!-- 未套玻璃样式的默认按钮统一红色（引导页/告警页/监控页黑白名单） -->
+        <item name="android:colorButtonNormal">#D32F2F</item>
+        <item name="android:windowBackground">#FFFFFFFF</item>
+        <!-- 澎湃 OS 风格：系统栏 100% 纯白 -->
+        <item name="android:statusBarColor">#FFFFFFFF</item>
+        <item name="android:navigationBarColor">#FFFFFFFF</item>
+        <!-- minSdk 26：状态栏深色图标；导航栏深色图标 API27 起生效，26 上自动忽略 -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <!-- 扁平·红按钮：小圆角红底 + 白字（bg_glass_button 已扁平化，命名保留以少动布局） -->
+    <!-- 澎湃 OS 主按钮：红色胶囊 + 白字 -->
+    <style name="GlassButton">
+        <item name="android:background">@drawable/bg_glass_button</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:outlineProvider">none</item>
+    </style>
+
+    <style name="GlassButtonDanger">
+        <item name="android:background">@drawable/bg_glass_button_danger</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:outlineProvider">none</item>
+    </style>
+
+    <!-- 澎湃 OS 次按钮：灰底红字胶囊，加粗提升辨识度 -->
+    <style name="GlassButtonThin">
+        <item name="android:background">@drawable/bg_glass_thin_button</item>
+        <item name="android:textColor">#D32F2F</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">46dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:outlineProvider">none</item>
+    </style>
+</resources>

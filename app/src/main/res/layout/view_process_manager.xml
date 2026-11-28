@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 进程管理悬浮窗：薄毛玻璃风格，标题栏可拖动 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_overlay_panel"
+    android:orientation="vertical">
+
+    <!-- 标题栏（拖动区） -->
+    <LinearLayout
+        android:id="@+id/pm_title_bar"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_glass_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="进程管理"
+            android:textColor="#C62828"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pm_close"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:gravity="center"
+            android:text="✕"
+            android:textColor="#6E6E6E"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <!-- 通道状态：一眼看出「无响应」的原因是服务没启动还是没授权 -->
+    <TextView
+        android:id="@+id/pm_channel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="14dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="14dp"
+        android:textColor="#C62828"
+        android:textSize="11sp" />
+
+    <!-- 前台 / 后台 切换 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
+
+        <TextView
+            android:id="@+id/pm_tab_fg"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_glass_thin_button"
+            android:gravity="center"
+            android:text="前台应用"
+            android:textColor="#C62828"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/pm_tab_bg"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_glass_thin_button"
+            android:gravity="center"
+            android:text="后台应用"
+            android:textColor="#6E6E6E"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/pm_recycler"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="8dp"
+        android:scrollbars="vertical" />
+
+    <TextView
+        android:id="@+id/pm_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="14dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="14dp"
+        android:textColor="#8A8A8A"
+        android:textSize="11sp"
+        android:visibility="gone" />
+
+    <!-- 底部选项 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_glass_card"
+        android:orientation="vertical"
+        android:paddingStart="10dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="6dp">
+
+        <CheckBox
+            android:id="@+id/pm_cb_system"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:buttonTint="#C62828"
+            android:text="显示系统应用"
+            android:textColor="#212121"
+            android:textSize="12sp" />
+
+        <CheckBox
+            android:id="@+id/pm_cb_refresh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:buttonTint="#C62828"
+            android:checked="true"
+            android:text="执行后自动刷新"
+            android:textColor="#212121"
+            android:textSize="12sp" />
+
+        <CheckBox
+            android:id="@+id/pm_cb_hidden"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:buttonTint="#C62828"
+            android:text="隐藏模式（Binder 路径，不使用 shell）"
+            android:textColor="#212121"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,18 @@
+subprojects {
+    plugins.withId("com.android.base") {
+        android {
+            compileSdk = 36
+            ndkVersion = "29.0.13113456"
+            defaultConfig {
+                minSdk = 26
+                targetSdk = 36
+            }
+            compileOptions {
+                sourceCompatibility = JavaVersion.VERSION_21
+                targetCompatibility = JavaVersion.VERSION_21
+            }
+        }
+    }
+}
+
+apply from: 'embedded/manifest.gradle'

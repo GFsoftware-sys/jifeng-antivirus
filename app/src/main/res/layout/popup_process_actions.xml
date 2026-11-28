@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 长按右键菜单（PopupWindow）：白底、细边、轻阴影 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_popup_menu"
+    android:orientation="vertical"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
+
+    <TextView
+        android:id="@+id/popup_stop"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:gravity="center_vertical"
+        android:minWidth="168dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="16dp"
+        android:text="Shizuku 停止"
+        android:textColor="#212121"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/popup_uninstall"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:gravity="center_vertical"
+        android:minWidth="168dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="16dp"
+        android:text="Dhizuku 卸载"
+        android:textColor="#212121"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/popup_force_stop"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:gravity="center_vertical"
+        android:minWidth="168dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="16dp"
+        android:text="Dhizuku 强行停止"
+        android:textColor="#212121"
+        android:textSize="13sp" />
+
+</LinearLayout>

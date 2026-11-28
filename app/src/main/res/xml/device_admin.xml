@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 护盾自保护策略：最小权限原则，仅声明 force-lock（锁屏对抗能力）。
+     防卸载/防强行停止无需策略标签——设备管理员激活即生效。 -->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <force-lock />
+    </uses-policies>
+</device-admin>

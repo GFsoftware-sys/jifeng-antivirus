@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 液态玻璃切换栏：半透明白 + 红/蓝双色光晕折射 + 顶部高光 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="28dp" />
+            <solid android:color="#CCFFFFFF" />
+            <stroke
+                android:width="1dp"
+                android:color="#B3FFFFFF" />
+        </shape>
+    </item>
+
+    <item
+        android:width="180dp"
+        android:height="120dp"
+        android:gravity="bottom|left"
+        android:left="-50dp"
+        android:bottom="-50dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="80dp"
+                android:startColor="#3DFF6B6B"
+                android:endColor="#00FF6B6B" />
+        </shape>
+    </item>
+
+    <item
+        android:width="180dp"
+        android:height="120dp"
+        android:gravity="top|right"
+        android:right="-50dp"
+        android:top="-50dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="80dp"
+                android:startColor="#3D428AE8"
+                android:endColor="#00428AE8" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="28dp" />
+            <gradient
+                android:angle="270"
+                android:startColor="#73FFFFFF"
+                android:centerColor="#1AFFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+</layer-list>

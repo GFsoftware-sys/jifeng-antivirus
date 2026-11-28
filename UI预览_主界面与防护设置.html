@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>疾风反病毒 · 界面预览（整理后）</title>
+<style>
+  :root{
+    --red-title:#C62828;
+    --red-btn-a:#E53935;
+    --red-btn-b:#C62828;
+    --accent:#FF6659;
+    --text-primary:#212121;
+    --text-secondary:#6E6E6E;
+    --status-off:#8A8A8A;
+    --card-radius:8px;
+    --btn-radius:4px;
+    --line:rgba(0,0,0,.086);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;padding:40px 24px 64px;
+    background:#EDEFF2;
+    font-family:"Roboto","Noto Sans SC","PingFang SC",system-ui,sans-serif;
+    color:var(--text-primary);
+  }
+  .page-head{max-width:1080px;margin:0 auto 28px;}
+  .page-head h1{font-size:20px;margin:0 0 6px;font-weight:700;letter-spacing:.2px}
+  .page-head p{margin:0;font-size:13px;color:#5f6368;line-height:1.7}
+  .page-head .tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:4px;background:#fff;border:1px solid var(--line);font-size:11px;color:#5f6368;vertical-align:2px}
+  .frames{display:flex;gap:36px;justify-content:center;flex-wrap:wrap;max-width:1120px;margin:0 auto}
+  .frame-wrap{width:360px}
+  .frame-label{font-size:13px;font-weight:700;margin:0 0 10px 4px;color:#3c4043}
+  .frame-label span{font-weight:400;color:#5f6368}
+  .phone{
+    width:360px;height:720px;border-radius:26px;overflow:hidden;position:relative;
+    background:linear-gradient(315deg,#FFFFFF 0%,#FBFBFB 55%,#F1F1F1 100%);
+    box-shadow:0 18px 44px rgba(32,33,36,.20),0 2px 6px rgba(32,33,36,.10);
+    border:1px solid rgba(255,255,255,.9);
+  }
+  .statusbar{height:28px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px;font-size:11px;color:#212121;opacity:.85}
+  .statusbar .icons{letter-spacing:2px;font-size:10px}
+  .screen{height:calc(100% - 28px);overflow-y:auto;padding:16px;scrollbar-width:none}
+  .screen::-webkit-scrollbar{display:none}
+
+  /* -------- 主界面 -------- */
+  .app-title{margin:24px 0 0;text-align:center;color:var(--red-title);font-size:24px;font-weight:700}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--card-radius);padding:16px}
+  .master-card{margin-top:24px;display:flex;align-items:center;justify-content:space-between}
+  .master-card .name{font-size:18px;font-weight:700}
+  .status{margin-top:16px;text-align:center;font-size:20px;font-weight:700;color:var(--red-title);transition:color .15s}
+  .status.off{color:var(--status-off)}
+  .config{margin-top:8px;text-align:center;font-size:14px;color:var(--text-secondary);line-height:1.6}
+  .btn-grid{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .btn-grid.second{margin-top:12px}
+  .btn{
+    height:48px;border:none;border-radius:var(--btn-radius);color:#fff;font-size:14px;
+    font-family:inherit;font-weight:500;letter-spacing:.2px;cursor:pointer;
+    background:linear-gradient(270deg,var(--red-btn-a),var(--red-btn-b));
+    box-shadow:none;transition:filter .12s;
+  }
+  .btn:hover{filter:brightness(1.05)}
+  .btn:active{filter:brightness(.92)}
+  .btn.disabled{background:#E0E0E0;color:#9E9E9E;cursor:default;filter:none}
+
+  /* -------- 防护设置 -------- */
+  .screen-title{color:var(--red-title);font-size:20px;font-weight:700}
+  .section{margin-top:16px;font-size:14px;font-weight:700}
+  .hint{font-size:12px;color:var(--text-secondary);line-height:1.6}
+  .row-card{margin-top:8px;display:flex;align-items:center;gap:12px;padding:12px}
+  .row-text{flex:1;min-width:0}
+  .row-text .t{font-size:15px}
+  .row-text .d{font-size:12px;color:var(--text-secondary);line-height:1.55;margin-top:2px}
+  .radio-group{margin-top:8px;padding:12px}
+  .radio-line{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}
+  .radio-dot{width:18px;height:18px;border-radius:50%;border:2px solid #8A8A8A;position:relative;flex:none;transition:border-color .15s}
+  .radio-line.on .radio-dot{border-color:var(--red-title)}
+  .radio-line.on .radio-dot:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--red-title)}
+  .radio-desc{margin:2px 0 0 28px;font-size:12px;color:var(--text-secondary);line-height:1.6}
+  .radio-line + .radio-line{margin-top:8px}
+  .trigger-btn{width:100%;text-align:left;background:transparent;border:none;padding:0;font-family:inherit;
+    font-size:15px;color:var(--text-primary);cursor:pointer;height:auto}
+
+  /* -------- Material 风格开关 -------- */
+  .switch{
+    width:40px;height:24px;border-radius:12px;position:relative;flex:none;cursor:pointer;
+    background:rgba(0,0,0,.20);transition:background .18s;
+  }
+  .switch:after{
+    content:"";position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:left .18s,background .18s;
+  }
+  .switch.on{background:rgba(255,102,89,.55)}
+  .switch.on:after{left:20px;background:var(--accent)}
+  .switch.disabled{opacity:.45;cursor:default}
+
+  .note{
+    max-width:1120px;margin:36px auto 0;background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:16px 20px;font-size:13px;line-height:1.85;color:#3c4043;
+  }
+  .note b{color:var(--red-title)}
+  .note ul{margin:6px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>疾风反病毒 · 界面预览<span class="tag">任务 2 / 3 改动后</span></h1>
+  <p>配色、字体、卡片与按钮样式完全沿用现有实现（白底、红按钮、扁平小圆角、Pixel 原生风格）。开关可直接点击，体验总开关的联动效果。</p>
+</div>
+
+<div class="frames">
+
+  <!-- ================= 主界面 ================= -->
+  <div class="frame-wrap">
+    <p class="frame-label">主界面 <span>· 去冗余后 2×2 入口</span></p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="icons">▲ ▮▮ 100%</span></div>
+      <div class="screen">
+        <h2 class="app-title">疾风反病毒</h2>
+
+        <div class="card master-card">
+          <div class="name">实时防护</div>
+          <div class="switch on" id="mSwitch" onclick="setMaster(this)"></div>
+        </div>
+
+        <div class="status" id="mStatus">实时防护运行中</div>
+        <div class="config" id="mConfig">模式：日常 &nbsp;·&nbsp; 启发式 开<br>行为与权限监控 开 &nbsp;·&nbsp; 锁机病毒防护 开<br>壁纸防护 开</div>
+
+        <div class="btn-grid">
+          <button class="btn">实时防护设置</button>
+          <button class="btn">行为与权限监控</button>
+        </div>
+        <div class="btn-grid second">
+          <button class="btn">一键解冻全部</button>
+          <button class="btn">防护日志</button>
+        </div>
+        <button class="btn" style="width:100%;margin-top:12px">APK 分析</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 防护设置 ================= -->
+  <div class="frame-wrap">
+    <p class="frame-label">防护设置 <span>· 总开关联动全部防护</span></p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="icons">▲ ▮▮ 100%</span></div>
+      <div class="screen">
+        <div class="screen-title">实时防护设置</div>
+
+        <div class="section">实时防护</div>
+        <div class="card row-card">
+          <div class="row-text">
+            <div class="t">实时防护开关</div>
+            <div class="d">开启后在后台持续监控威胁；关闭会联动关闭下方全部防护设置</div>
+          </div>
+          <div class="switch on" id="sMaster" onclick="setMaster(this)"></div>
+        </div>
+
+        <div class="section">防护模式</div>
+        <div class="card radio-group">
+          <div class="radio-line on" id="rDaily" onclick="setMode('daily')">
+            <span class="radio-dot"></span>日常模式（推荐）
+          </div>
+          <div class="radio-desc">低误报：判定阈值为 7。越过阈值即按所选处置方式自动处置，处置动作与严格模式完全一致</div>
+          <div class="radio-line" id="rStrict" onclick="setMode('strict')" style="margin-top:8px">
+            <span class="radio-dot"></span>严格模式
+          </div>
+          <div class="radio-desc">灵敏防护：阈值由 7 降至 4，处置动作与日常模式完全一致；误报率升高，可能误伤带无障碍功能的正常工具</div>
+        </div>
+
+        <div class="section">处置方式</div>
+        <div class="card radio-group">
+          <div class="radio-line on" id="dFreeze" onclick="setDisposal('dFreeze')">
+            <span class="radio-dot"></span>Shizuku 断权 + 冻结（默认）
+          </div>
+          <div class="radio-line" id="dDoDelete" onclick="setDisposal('dDoDelete')">
+            <span class="radio-dot"></span>断权 + 冻结后强制删除
+          </div>
+          <div class="radio-line" id="dSzDelete" onclick="setDisposal('dSzDelete')">
+            <span class="radio-dot"></span>Shizuku 断权 + 强制删除
+          </div>
+          <div class="radio-line" id="dSzFreeze" onclick="setDisposal('dSzFreeze')">
+            <span class="radio-dot"></span>Shizuku 断权 + 冻结（pm disable-user）
+          </div>
+          <div class="radio-line" id="dRevoke" onclick="setDisposal('dRevoke')">
+            <span class="radio-dot"></span>仅吊销权限 + 结束进程（不冻结不删除）
+          </div>
+          <div class="radio-desc" style="margin-left:0;margin-top:6px">处置方式对评分过线的可疑应用（含未确诊）与已确诊应用统一生效，不再自动降级。删除类会直接卸载目标、操作不可恢复；冻结的应用可在主界面一键解冻。</div>
+        </div>
+
+        <div class="section">紧急介入</div>
+        <div class="card" style="margin-top:8px">
+          <button class="trigger-btn">触发键位：音量加 → 音量减 → 音量加</button>
+          <div class="hint" style="margin-top:4px">1.2 秒内依次按下上述键位即可唤出紧急介入面板，点击可修改</div>
+          <button class="trigger-btn" style="margin-top:10px">音量压制阈值：5%</button>
+          <div class="hint" style="margin-top:4px">紧急介入面板打开期间，任一路音量超过该阈值立即压回（adb shell + 应用内双通道），点击可修改</div>
+        </div>
+
+        <div class="section">检测引擎</div>
+
+        <div class="card row-card">
+          <div class="row-text">
+            <div class="t">启发式引擎</div>
+            <div class="d">基于特征与行为规则，识别未知威胁</div>
+          </div>
+          <div class="switch on child" onclick="toggleChild(this)"></div>
+        </div>
+
+        <div class="card row-card">
+          <div class="row-text">
+            <div class="t">行为与权限监控</div>
+            <div class="d">监控应用可疑动作与权限获取，发现滥用立即紧急处置</div>
+          </div>
+          <div class="switch on child" onclick="toggleChild(this)"></div>
+        </div>
+
+        <div class="card row-card">
+          <div class="row-text">
+            <div class="t">锁机病毒防护</div>
+            <div class="d">真 OCR 话术 + 全屏覆盖窗双检测：真 OCR 识别锁机话术，或可疑应用以覆盖全屏的窗口压屏（无话术锁机）立即冻结（默认开启；需录屏授权、Dhizuku 授权与无障碍服务，误冻可在主界面一键解冻）</div>
+          </div>
+          <div class="switch on child" onclick="toggleChild(this)"></div>
+        </div>
+
+        <div class="card row-card">
+          <div class="row-text">
+            <div class="t">壁纸防护</div>
+            <div class="d">拦截灰名单/确诊/黑名单应用把壁纸替换为恐吓图片，自动回滚并冻结。两个模式默认开启；开启后立即以当前壁纸为保护基线</div>
+          </div>
+          <div class="switch on child" onclick="toggleChild(this)"></div>
+        </div>
+
+        <div class="card row-card">
+          <div class="row-text">
+            <div class="t">文件反加密</div>
+            <div class="d">释放蜜罐文件，被加密即溯源并冻结加密应用，同时恢复蜜罐原文。日常模式默认关闭，严格模式默认开启</div>
+          </div>
+          <div class="switch child" onclick="toggleChild(this)"></div>
+        </div>
+
+        <div class="section">更多</div>
+        <button class="btn" style="margin-top:8px;width:100%">高级设置</button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 未授权 / 关闭态 ================= -->
+  <div class="frame-wrap">
+    <p class="frame-label">关闭总开关后 <span>· 全部防护联动关闭</span></p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="icons">▲ ▮▮ 100%</span></div>
+      <div class="screen" id="offScreen">
+        <div class="screen-title">实时防护设置</div>
+
+        <div class="section">实时防护</div>
+        <div class="card row-card">
+          <div class="row-text">
+            <div class="t">实时防护开关</div>
+            <div class="d">开启后在后台持续监控威胁；关闭会联动关闭下方全部防护设置</div>
+          </div>
+          <div class="switch" id="sMaster2" onclick="setMaster(this)"></div>
+        </div>
+
+        <div class="section">检测引擎</div>
+
+        <div class="card row-card">
+          <div class="row-text">
+            <div class="t">启发式引擎</div>
+            <div class="d">基于特征与行为规则，识别未知威胁</div>
+          </div>
+          <div class="switch disabled child2"></div>
+        </div>
+
+        <div class="card row-card">
+          <div class="row-text">
+            <div class="t">行为与权限监控</div>
+            <div class="d">监控应用可疑动作与权限获取，发现滥用立即紧急处置</div>
+          </div>
+          <div class="switch disabled child2"></div>
+        </div>
+
+        <div class="card row-card">
+          <div class="row-text">
+            <div class="t">锁机病毒防护</div>
+            <div class="d">真 OCR 话术 + 全屏覆盖窗双检测（需录屏授权、Dhizuku 授权与无障碍服务）</div>
+          </div>
+          <div class="switch disabled child2"></div>
+        </div>
+
+        <div class="card row-card">
+          <div class="row-text">
+            <div class="t">壁纸防护</div>
+            <div class="d">拦截可疑应用把壁纸替换为恐吓图片，自动回滚并冻结</div>
+          </div>
+          <div class="switch disabled child2"></div>
+        </div>
+
+        <div class="card" style="margin-top:16px;background:#FAFAFA">
+          <div class="hint" style="font-size:13px;color:#5f6368;line-height:1.8">
+            未授权时（Dhizuku / Shizuku 均不可用），主界面总开关会<b style="color:#C62828">立即回弹为关闭</b>，并弹提示引导前往授权页——避免出现“开关开着却没有任何处置能力”的错觉。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 高级设置 ================= -->
+  <div class="frame-wrap">
+    <p class="frame-label">高级设置 <span>· 自定义功能开关 + 名单管理</span></p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="icons">▲ ▮▮ 100%</span></div>
+      <div class="screen">
+        <div class="screen-title">高级设置</div>
+        <div class="hint" style="margin-top:6px">实时防护运行中，以下设置立即生效</div>
+
+        <div class="section">自定义防护模式</div>
+        <div class="hint">逐项决定开启哪些防护功能，立即生效（实时防护总开关关闭时均不生效）。</div>
+
+        <div class="card row-card">
+          <div class="row-text"><div class="t">启发式引擎</div><div class="d">基于特征与行为规则识别未知威胁</div></div>
+          <div class="switch on" onclick="this.classList.toggle('on')"></div>
+        </div>
+
+        <div class="card row-card">
+          <div class="row-text"><div class="t">行为与权限监控</div><div class="d">监控可疑动作与权限获取，发现滥用立即处置</div></div>
+          <div class="switch on" onclick="this.classList.toggle('on')"></div>
+        </div>
+
+        <div class="card row-card">
+          <div class="row-text"><div class="t">锁机病毒防护</div><div class="d">真 OCR 话术 + 全屏覆盖窗双检测</div></div>
+          <div class="switch on" onclick="this.classList.toggle('on')"></div>
+        </div>
+
+        <div class="card row-card">
+          <div class="row-text"><div class="t">壁纸防护</div><div class="d">回滚被替换的恐吓壁纸并冻结责任人</div></div>
+          <div class="switch on" onclick="this.classList.toggle('on')"></div>
+        </div>
+
+        <div class="card row-card">
+          <div class="row-text"><div class="t">文件反加密</div><div class="d">释放蜜罐，发现加密即溯源冻结并恢复</div></div>
+          <div class="switch" onclick="this.classList.toggle('on')"></div>
+        </div>
+
+        <div class="card row-card">
+          <div class="row-text"><div class="t">高危命令拦截</div><div class="d">拦截高危/可疑编码命令，中危弹页二次确认</div></div>
+          <div class="switch on" onclick="this.classList.toggle('on')"></div>
+        </div>
+
+        <div class="section">名单管理</div>
+        <div class="hint">白名单应用整体跳过查杀；黑名单应用无视评分直接拦截（白名单优先）。</div>
+
+        <div class="card row-card">
+          <div class="row-text"><div class="t">白名单</div><div class="d">已添加 3 个应用</div></div>
+          <div style="color:#C62828;font-size:15px;padding:8px 0 8px 8px">管理 ›</div>
+        </div>
+
+        <div class="card row-card">
+          <div class="row-text"><div class="t">黑名单</div><div class="d">已添加 1 个应用</div></div>
+          <div style="color:#C62828;font-size:15px;padding:8px 0 8px 8px">管理 ›</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APK 分析 ================= -->
+  <div class="frame-wrap">
+    <p class="frame-label">APK 分析 <span>· 本地离线拆包</span></p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="icons">▲ ▮▮ 100%</span></div>
+      <div class="screen">
+        <div class="screen-title">APK 分析</div>
+        <div class="hint" style="margin-top:6px">选择一个 apk 文件，疾风会在本机拆包分析：清单信息、敏感权限、组件形态、DEX 特征字符串、签名指纹，给出风险评分与结论。本地分析完全离线、不上传文件、不消耗流量。</div>
+
+        <button class="btn" style="width:100%;margin-top:12px">选择 APK 文件</button>
+        <div class="hint" style="margin-top:10px">本地拆包分析完成（离线）</div>
+
+        <div class="card" style="margin-top:12px;font-family:ui-monospace,Consolas,monospace;font-size:11px;line-height:1.7;color:#212121;white-space:pre-line">文件：终末神明Plus_1.0.apk
+大小：2381 KB
+SHA-256：9f2c…a71e
+包名：mio.terminaldeity.plus
+应用名：终末神明
+版本：1.0 (1)
+targetSdk：29
+桌面入口：有
+签名证书：5c11…e8d2
+DEX 数量：1 · 原生库：0 · Lua 资产：0
+
+【风险评分】14 — 高度可疑：多项恶意组合特征，建议不要安装
+【敏感组件】
+· 无障碍服务：.FloatingWindowService
+· 声明 Shizuku 权限 / Provider
+· 悬浮窗覆盖（SYSTEM_ALERT_WINDOW）
+【DEX 特征命中】
+· shell 命令执行（Runtime.exec / su）
+· Shizuku shell 通道调用
+· 悬浮窗覆盖（WindowManager.addView）
+【敏感权限】
+· android.permission.SYSTEM_ALERT_WINDOW</div>
+
+      </div>
+    </div>
+  </div>
+  <!-- ================= 紧急介入（重设计） ================= -->
+  <div class="frame-wrap">
+    <p class="frame-label">紧急介入 <span>· 白底红点新界面</span></p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="icons">▲ ▮▮ 100%</span></div>
+      <div class="screen">
+        <div class="screen-title">紧急介入</div>
+        <div class="hint" style="margin-top:6px">屏幕已被接管：可疑应用可立即切断，音量超过阈值会被压回。</div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="hint">当前前台应用</div>
+          <div style="font-size:16px;font-weight:700;margin-top:4px">终末神明</div>
+          <div class="hint" style="margin-top:8px;line-height:1.6">音量压制中：超过 5% 的音量会被立即压回…<br>下方按出现顺序列出最近的前台应用，「切断」会吊销其危险权限并结束进程（不卸载）。</div>
+        </div>
+
+        <div class="section">最近前台应用（新→旧）</div>
+        <div class="card row-card" style="margin-top:8px">
+          <div class="row-text"><div class="t">终末神明</div><div class="d">mio.terminaldally.plus</div></div>
+          <div style="color:#C62828;font-size:14px">切断</div>
+        </div>
+        <div class="card row-card" style="margin-top:8px">
+          <div class="row-text"><div class="t">设置</div><div class="d">com.android.settings</div></div>
+          <div style="color:#C62828;font-size:14px">切断</div>
+        </div>
+
+        <button class="btn" style="width:100%;height:48px;margin-top:16px">全部切断</button>
+        <div style="text-align:center;color:#6E6E6E;font-size:14px;margin-top:12px">关闭面板</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="note">
+  <b>本次改动</b>
+  <ul>
+    <li>主界面删除重复入口：「防护设置」与「实时防护设置」同指一页，只保留一个；「白名单」入口并入监控页与紧急介入面板，主界面按钮由 3 行 2 列精简为 2 行 2 列。</li>
+    <li>删除冗余的「模式切换」独立界面（模式已并入防护设置页的单选区）。</li>
+    <li>防护总开关：未授权（Dhizuku / Shizuku 都不可用）时立即关闭并回弹；关闭 = 联动关闭启发式、行为与权限监控、锁机病毒防护、壁纸防护、高危命令拦截并停止监控服务；开启 = 打开全部对应子开关并启动服务。</li>
+    <li>壁纸防护：两个模式默认开启；开启时立即以「当前壁纸」为保护基线（而非等到下一轮扫描），其后检测到变化即回滚并冻结责任人。</li>
+    <li>新增「处置方式」：默认 Shizuku 断权 + 冻结，另有断权后冻结强删、Shizuku 断权强删、Shizuku 断权冻结、仅吊销权限四种；两个模式处置动作完全一致，仅阈值不同；评分过线的可疑应用（含未确诊）与已确诊应用都按所选方式处置，不再自动降级。</li>
+    <li>Shizuku 通道扩展：持久绑定 + 检测进程（真实前台/进程存活观测，供溯源）+ 双层看门狗（应用内心跳重启、Shizuku 进程内 pidof 拉起整个疾风）。</li>
+    <li>紧急介入不再一律静音：面板打开期间每秒检查，任一路音量超过阈值（默认 5%，防护设置可调）立即用 adb shell `media volume` + 应用内 AudioManager 双通道压回。</li>
+    <li>常态 1 像素悬浮窗：防护开启时常驻屏上；被其它无障碍覆盖层压住时立刻重新拉取并追溯覆盖者——两个模式动作一致：停用其无障碍 + 全屏紧急介入 + 强制卸载。</li>
+    <li>新增「文件反加密」：释放蜜罐并建立内容基线，被改写/加密即溯源冻结加密应用并恢复蜜罐原文；日常模式默认关闭、严格模式默认开启。</li>
+    <li>新增「高级设置」：自定义防护模式（逐项功能开关）+ 白名单/黑名单加减入口。</li>
+    <li>主界面新增「APK 分析」：系统文件选择器选 apk → 本地离线拆包（清单/权限/组件/DEX 特征/签名指纹，评分与结论），不上传文件、不联网。</li>
+    <li>紧急介入面板改为白底红点扁平界面（红色标题 #C62828、白色 8dp 圆角卡片、红色「全部切断」主按钮），不再使用深色危险面板样式。</li>
+  </ul>
+</div>
+
+<script>
+  function setMaster(el){
+    const on = !el.classList.contains('on');
+    document.querySelectorAll('#mSwitch, #sMaster, #sMaster2').forEach(s=>{
+      s.classList.toggle('on', on);
+      s.classList.remove('disabled');
+    });
+    document.querySelectorAll('.child').forEach(s=>{
+      s.classList.toggle('on', on);
+      s.classList.toggle('disabled', !on);
+    });
+    document.querySelectorAll('.child2').forEach(s=>{
+      s.classList.toggle('disabled', true);
+    });
+    const st = document.getElementById('mStatus');
+    st.textContent = on ? '实时防护运行中' : '实时防护已停用';
+    st.classList.toggle('off', !on);
+    document.getElementById('mConfig').innerHTML = on
+      ? '模式：日常 &nbsp;·&nbsp; 启发式 开<br>行为与权限监控 开 &nbsp;·&nbsp; 锁机病毒防护 开<br>壁纸防护 开'
+      : '模式：日常 &nbsp;·&nbsp; 启发式 关<br>行为与权限监控 关 &nbsp;·&nbsp; 锁机病毒防护 关<br>壁纸防护 关';
+  }
+  function toggleChild(el){
+    if(el.classList.contains('disabled')) return;
+    el.classList.toggle('on');
+  }
+  function setMode(m){
+    document.getElementById('rDaily').classList.toggle('on', m==='daily');
+    document.getElementById('rStrict').classList.toggle('on', m==='strict');
+  }
+  function setDisposal(id){
+    ['dFreeze','dDoDelete','dSzDelete','dSzFreeze','dRevoke'].forEach(k=>{
+      document.getElementById(k).classList.toggle('on', k===id);
+    });
+  }
+</script>
+</body>
+</html>

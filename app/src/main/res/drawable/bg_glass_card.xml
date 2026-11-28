@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 澎湃 OS 信息卡：柔和浅灰底 + 24dp 大圆角，无描边（避免方框生硬感） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <corners android:radius="24dp" />
+    <solid android:color="#F7F8FA" />
+</shape>

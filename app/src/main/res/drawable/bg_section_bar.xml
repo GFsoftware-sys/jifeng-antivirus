@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 分区标题左侧 3dp 圆角红条 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="3dp"
+        android:gravity="left">
+        <shape>
+            <corners android:radius="2dp" />
+            <solid android:color="#E53935" />
+        </shape>
+    </item>
+</layer-list>

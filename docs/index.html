@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>疾风反病毒 · 免 Root 的本地反病毒与反锁机工具</title>
+<meta name="description" content="疾风反病毒：免 Root、纯本地的 Android 反病毒与反锁机工具。本地加权评分、签名基线、锁机 OCR、紧急介入、Device Owner 处置链与 AxManager 扩展模式。">
+<meta name="theme-color" content="#050506">
+<style>
+:root{
+  --red:#E60012; --hi:#FF2D3F; --bg:#050506; --bg2:#08080A;
+  --ink:#F5F5F7; --muted:rgba(255,255,255,.55);
+  --line:rgba(255,255,255,.12); --panel:rgba(255,255,255,.04);
+  --mono:ui-monospace,Consolas,"Courier New",monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --wrap:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.6;
+}
+a{color:inherit}
+::selection{background:rgba(230,0,18,.45);color:#fff}
+
+/* 全局网格与光晕 */
+#grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 78%);
+          mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 78%);
+  opacity:.7}
+#aura{position:fixed;top:-340px;left:50%;width:1200px;height:900px;z-index:0;
+  transform:translateX(-50%);pointer-events:none;filter:blur(10px);
+  background:radial-gradient(ellipse at center,rgba(230,0,18,.20),rgba(230,0,18,.06) 42%,transparent 68%)}
+#cursorGlow{position:fixed;width:520px;height:520px;border-radius:50%;z-index:0;
+  pointer-events:none;opacity:0;transition:opacity .4s;filter:blur(60px);
+  background:radial-gradient(circle,rgba(255,45,63,.10),transparent 65%)}
+#progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:120;background:var(--hi);
+  box-shadow:0 0 12px rgba(255,45,63,.8)}
+
+/* 导航 */
+#nav{position:fixed;top:0;left:0;right:0;z-index:110;display:flex;align-items:center;
+  justify-content:space-between;gap:24px;padding:20px 36px;transition:background .35s,border-color .35s,padding .35s;
+  border-bottom:1px solid transparent}
+#nav.scrolled{background:rgba(5,5,6,.82);backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);border-bottom-color:var(--line);padding:14px 36px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;white-space:nowrap}
+.brand .mk{font-size:21px;font-weight:800;letter-spacing:.1em;color:transparent;
+  -webkit-text-stroke:1px var(--hi);text-shadow:0 0 24px rgba(230,0,18,.5)}
+.brand .nm{font-size:14px;letter-spacing:.14em;color:rgba(255,255,255,.82)}
+.brand .tag{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted);
+  border:1px solid var(--line);padding:2px 7px;border-radius:3px}
+.navlinks{display:flex;align-items:center;gap:28px}
+.navlinks a{font-size:13px;color:var(--muted);text-decoration:none;letter-spacing:.04em;transition:color .25s}
+.navlinks a:hover{color:#fff}
+.nav-cta{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 22px;border-radius:6px;font-size:14px;letter-spacing:.03em;
+  text-decoration:none;border:1px solid transparent;cursor:pointer;
+  transition:transform .25s var(--ease),background .25s,border-color .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--red);color:#fff;box-shadow:0 10px 34px rgba(230,0,18,.32)}
+.btn.primary:hover{background:#f01525;box-shadow:0 14px 44px rgba(230,0,18,.46)}
+.btn.ghost{border-color:var(--line);background:rgba(255,255,255,.02);color:var(--ink)}
+.btn.ghost:hover{border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.05)}
+.btn.sm{padding:9px 16px;font-size:13px}
+.btn .arr{font-family:var(--mono);font-size:12px;opacity:.8}
+
+main{position:relative;z-index:1}
+.wrap{width:min(var(--wrap),calc(100% - 48px));margin:0 auto}
+section{position:relative;padding:112px 0}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.26em;color:var(--hi);text-transform:uppercase}
+h2{font-size:clamp(28px,3.5vw,46px);line-height:1.18;letter-spacing:.01em;margin:16px 0 18px;font-weight:800}
+.lead{color:var(--muted);font-size:15.5px;line-height:1.95;max-width:680px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* Hero */
+.hero{min-height:100vh;display:flex;align-items:center;padding-top:150px;padding-bottom:90px;overflow:hidden}
+.hero .watermark{position:absolute;right:-4%;top:12%;font-size:clamp(240px,30vw,460px);line-height:1;
+  font-weight:800;letter-spacing:.04em;color:transparent;-webkit-text-stroke:1px rgba(255,45,63,.10);
+  pointer-events:none;user-select:none;z-index:-1}
+.hero-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:56px;align-items:center}
+.hero-kicker{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.hero-kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--hi);
+  box-shadow:0 0 0 4px rgba(230,0,18,.15);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+.hero h1{font-size:clamp(42px,6vw,80px);line-height:1.03;letter-spacing:.005em;font-weight:800}
+.hero h1 .red{color:var(--hi);text-shadow:0 0 46px rgba(230,0,18,.45)}
+.hero p.lead{margin-top:24px;max-width:540px}
+.hero-cta{display:flex;gap:14px;margin-top:36px;flex-wrap:wrap}
+.hero-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:24px;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:rgba(255,255,255,.42)}
+.hero-meta span::before{content:"/ ";color:rgba(255,45,63,.6)}
+
+/* 终端卡 */
+.term{border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  box-shadow:0 36px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.term .bar{display:flex;align-items:center;gap:6px;padding:12px 15px;border-bottom:1px solid var(--line)}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18)}
+.term .bar i:first-child{background:rgba(230,0,18,.85)}
+.term .bar .ttl{margin-left:10px;font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.08em}
+.term pre{padding:22px 24px 26px;font-family:var(--mono);font-size:12.6px;line-height:2.15;
+  color:rgba(255,255,255,.72);overflow:auto}
+.term .cmd{color:rgba(255,255,255,.9)}
+.term .cmd::before{content:"$ ";color:rgba(255,255,255,.35)}
+.term .ok{color:#7CE38B}
+.term .ok::before{content:"+ ";color:#7CE38B}
+.term .warn{color:#FF8A93}
+.term .warn::before{content:"! ";color:var(--hi)}
+.term .dim{color:rgba(255,255,255,.34)}
+.term .ln{display:block;opacity:0;animation:lineIn .55s var(--ease) forwards}
+.term .ln:nth-child(1){animation-delay:.25s}
+.term .ln:nth-child(2){animation-delay:.5s}
+.term .ln:nth-child(3){animation-delay:.75s}
+.term .ln:nth-child(4){animation-delay:1s}
+.term .ln:nth-child(5){animation-delay:1.25s}
+.term .ln:nth-child(6){animation-delay:1.5s}
+.term .ln:nth-child(7){animation-delay:1.75s}
+@keyframes lineIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hero-side .mini{display:flex;justify-content:space-between;gap:12px;margin-top:14px;
+  padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02);
+  font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.06em}
+.hero-side .mini b{color:rgba(255,255,255,.85);font-weight:500}
+
+/* Stats */
+.stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.stat{padding:34px 28px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:none}
+.stat b{display:block;font-family:var(--mono);font-size:30px;font-weight:500;letter-spacing:.02em}
+.stat span{display:block;margin-top:6px;font-size:12px;color:var(--muted);letter-spacing:.08em}
+
+/* 功能 */
+.features .head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;
+  margin-bottom:48px;flex-wrap:wrap}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.fcard{position:relative;padding:28px 26px 30px;border:1px solid var(--line);border-radius:8px;
+  background:var(--panel);overflow:hidden;transition:border-color .35s,transform .35s var(--ease),background .35s}
+.fcard:hover{border-color:rgba(230,0,18,.55);transform:translateY(-4px);background:rgba(255,255,255,.055)}
+.fcard .no{position:absolute;top:18px;right:20px;font-family:var(--mono);font-size:11px;
+  color:rgba(255,255,255,.22);letter-spacing:.1em}
+.fcard h3{font-size:17px;letter-spacing:.02em;margin-bottom:12px}
+.fcard p{font-size:13.5px;color:var(--muted);line-height:1.9}
+.fcard::after{content:"";position:absolute;left:0;top:0;width:100%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,45,63,.65),transparent);
+  opacity:0;transition:opacity .35s}
+.fcard:hover::after{opacity:1}
+
+/* 处置链 */
+.chain{background:linear-gradient(180deg,transparent,rgba(230,0,18,.035),transparent)}
+.chain-grid{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:14px;align-items:stretch;margin-top:48px}
+.cstep{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:26px 24px;
+  position:relative;overflow:hidden;transition:border-color .35s,background .35s}
+.cstep:hover{border-color:rgba(230,0,18,.5);background:rgba(255,255,255,.055)}
+.cstep .idx{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--hi)}
+.cstep b{display:block;font-size:18px;margin:10px 0 14px;letter-spacing:.06em}
+.cstep code{display:block;font-family:var(--mono);font-size:11.5px;line-height:1.9;
+  color:rgba(255,255,255,.55);word-break:break-all}
+.cstep code em{font-style:normal;color:var(--hi)}
+.cstep .note{margin-top:14px;font-size:12px;color:rgba(255,255,255,.4);line-height:1.8}
+.carrow{align-self:center;font-family:var(--mono);color:rgba(255,45,63,.55);font-size:16px;
+  padding:0 2px;user-select:none}
+.chain-foot{margin-top:22px;display:flex;gap:14px;align-items:flex-start;
+  font-family:var(--mono);font-size:11.5px;color:rgba(255,255,255,.38);line-height:1.9}
+.chain-foot::before{content:"//";color:var(--hi)}
+
+/* 扩展模式 */
+.ext-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-top:44px}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.chip{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:rgba(255,255,255,.68);
+  border:1px solid var(--line);background:rgba(255,255,255,.025);padding:7px 11px;border-radius:4px;
+  transition:border-color .25s,color .25s}
+.chip:hover{border-color:rgba(255,45,63,.5);color:#fff}
+.chip.hot{border-color:rgba(230,0,18,.55);color:#FF8A93;background:rgba(230,0,18,.08)}
+.ext-list{margin-top:26px;display:grid;gap:14px}
+.ext-list .row{display:flex;gap:12px;font-size:13.5px;color:var(--muted);line-height:1.85}
+.ext-list .row i{font-style:normal;font-family:var(--mono);color:var(--hi);font-size:11px;padding-top:3px}
+.ext-list .row b{color:rgba(255,255,255,.88);font-weight:600}
+
+/* 下载 */
+.dl{padding-bottom:120px}
+.dl-card{position:relative;border:1px solid rgba(255,255,255,.16);border-radius:12px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(230,0,18,.10),rgba(255,255,255,.02) 42%,rgba(255,255,255,.015));
+  padding:52px;box-shadow:0 40px 120px rgba(0,0,0,.5)}
+.dl-card::before{content:"";position:absolute;right:-120px;top:-160px;width:520px;height:520px;
+  background:radial-gradient(circle,rgba(230,0,18,.32),transparent 62%);filter:blur(10px);pointer-events:none}
+.dl-grid{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;
+  letter-spacing:.14em;color:#FF8A93;border:1px solid rgba(230,0,18,.5);background:rgba(230,0,18,.1);
+  padding:6px 10px;border-radius:4px}
+.badge i{width:6px;height:6px;border-radius:50%;background:var(--hi)}
+.dl h2{margin-top:18px}
+.dl p{color:var(--muted);font-size:14px;line-height:1.95;max-width:480px}
+.dl-btns{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.dl-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px;font-family:var(--mono);
+  font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.05em}
+.dl-meta span::before{content:"· ";color:rgba(255,45,63,.6)}
+.dl-meta span:first-child::before{content:""}
+details.hash{margin-top:16px;font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.42)}
+details.hash summary{cursor:pointer;letter-spacing:.06em;outline:none}
+details.hash code{display:block;margin-top:10px;padding:12px;border:1px solid var(--line);
+  border-radius:6px;background:rgba(0,0,0,.35);word-break:break-all;line-height:1.8;color:rgba(255,255,255,.6)}
+.steps{border-left:1px solid var(--line);padding-left:34px;display:grid;gap:20px}
+.step{display:flex;gap:16px}
+.step .n{flex:0 0 30px;height:30px;border:1px solid rgba(255,45,63,.5);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;
+  color:#FF8A93;background:rgba(230,0,18,.07)}
+.step b{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px}
+.step p{font-size:12.5px;color:var(--muted);line-height:1.8;max-width:none}
+.qq-card{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:34px;
+  padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.025)}
+.qq-card .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:rgba(255,255,255,.4)}
+.qq-card .v{font-family:var(--mono);font-size:16px;letter-spacing:.08em;color:#fff;margin-top:2px}
+.qq-card button{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.7);
+  background:transparent;border:1px solid var(--line);border-radius:5px;padding:8px 12px;cursor:pointer;
+  transition:border-color .25s,color .25s}
+.qq-card button:hover{border-color:rgba(255,45,63,.55);color:#fff}
+
+/* FAQ */
+.faq .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+.faq-list{border-top:1px solid var(--line)}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item summary{list-style:none;cursor:pointer;padding:22px 0;display:flex;align-items:center;
+  justify-content:space-between;gap:18px;font-size:14.5px;color:rgba(255,255,255,.86);outline:none}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary .pm{font-family:var(--mono);color:var(--hi);font-size:14px;transition:transform .3s}
+.faq-item[open] summary .pm{transform:rotate(45deg)}
+.faq-item .a{padding:0 0 24px;color:var(--muted);font-size:13.5px;line-height:1.95;max-width:640px}
+
+/* 页脚 */
+footer{border-top:1px solid var(--line);padding:52px 0 64px;position:relative;z-index:1}
+.foot-top{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.foot-brand .mk{font-size:26px;font-weight:800;letter-spacing:.1em;color:transparent;
+  -webkit-text-stroke:1px var(--hi)}
+.foot-brand p{margin-top:10px;font-size:12.5px;color:rgba(255,255,255,.38);line-height:1.9;max-width:420px}
+.foot-links{display:flex;gap:44px;flex-wrap:wrap}
+.foot-col h4{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:rgba(255,255,255,.35);
+  text-transform:uppercase;margin-bottom:14px;font-weight:500}
+.foot-col a{display:block;font-size:13px;color:rgba(255,255,255,.62);text-decoration:none;margin-bottom:10px;
+  transition:color .2s}
+.foot-col a:hover{color:#fff}
+.foot-bottom{margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,.07);
+  display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:10.5px;color:rgba(255,255,255,.3);letter-spacing:.04em}
+
+/* Toast */
+#toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);z-index:200;
+  padding:10px 18px;border:1px solid rgba(255,45,63,.5);border-radius:6px;
+  background:rgba(12,8,10,.92);color:#fff;font-family:var(--mono);font-size:12px;
+  opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .hero{padding-top:130px}
+  .hero .watermark{display:none}
+  .fgrid{grid-template-columns:repeat(2,1fr)}
+  .chain-grid{grid-template-columns:1fr;gap:12px}
+  .carrow{display:none}
+  .ext-grid,.dl-grid,.faq .wrap{grid-template-columns:1fr;gap:40px}
+  .steps{border-left:none;padding-left:0;border-top:1px solid var(--line);padding-top:30px}
+  .navlinks{display:none}
+}
+@media(max-width:620px){
+  #nav{padding:16px 18px}
+  #nav.scrolled{padding:12px 18px}
+  .brand .tag{display:none}
+  section{padding:82px 0}
+  .wrap{width:calc(100% - 36px)}
+  .fgrid{grid-template-columns:1fr}
+  .stats .wrap{grid-template-columns:repeat(2,1fr)}
+  .stat{border-left:none;border-top:1px solid var(--line)}
+  .stat:nth-child(odd){border-right:1px solid var(--line)}
+  .stat:nth-child(1),.stat:nth-child(2){border-top:none}
+  .dl-card{padding:32px 24px}
+  .hero h1{font-size:clamp(38px,11vw,56px)}
+  .hero-cta{flex-direction:column;align-items:stretch}
+  .hero-cta .btn{width:100%}
+  .foot-links{gap:28px}
+}
+</style>
+</head>
+<body>
+<div id="grid"></div>
+<div id="aura"></div>
+<div id="cursorGlow"></div>
+<div id="progress"></div>
+
+<header id="nav">
+  <a class="brand" href="#top" aria-label="疾风反病毒">
+    <span class="mk">疾风</span>
+    <span class="nm">反病毒</span>
+    <span class="tag">NO ROOT</span>
+  </a>
+  <nav class="navlinks">
+    <a href="#features">能力</a>
+    <a href="#chain">处置链</a>
+    <a href="#extension">扩展模式</a>
+    <a href="#download">下载</a>
+    <a href="#faq">常见问题</a>
+  </nav>
+  <div class="nav-cta">
+    <a class="btn ghost sm" href="https://github.com/GFsoftware-sys/jifeng-antivirus" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn primary sm" href="#download">下载</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 首屏 -->
+  <section class="hero">
+    <div class="watermark">疾风</div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="hero-kicker">
+          <span class="dot"></span>
+          <span class="eyebrow">LOCAL ANTIVIRUS · DEVICE OWNER</span>
+        </div>
+        <h1>免 Root<br>也能<span class="red">硬核</span>反锁机</h1>
+        <p class="lead">
+          疾风反病毒在设备本地完成巡检、评分与处置。没有云端查杀，不上传样本；
+          靠内置特权栈、设备所有者与 Shizuku 通道，把冻结、断权、强删做完。
+        </p>
+        <div class="hero-cta">
+          <a class="btn primary" href="https://github.com/GFsoftware-sys/jifeng-antivirus/releases/latest/download/jifeng-antivirus-1.0-arm64.apk">
+            下载 APK <span class="arr">v1.0</span>
+          </a>
+          <a class="btn ghost" href="https://github.com/GFsoftware-sys/jifeng-antivirus" target="_blank" rel="noopener">
+            GitHub 源码 <span class="arr">→</span>
+          </a>
+        </div>
+        <div class="hero-meta">
+          <span>Android 8.0+</span>
+          <span>arm64-v8a</span>
+          <span>纯本地判定</span>
+          <span>GPL-3.0</span>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="term">
+          <div class="bar">
+            <i></i><i></i><i></i>
+            <span class="ttl">jifeng · status</span>
+          </div>
+          <pre><span class="ln cmd">jifeng --status</span>
+<span class="ln ok">内置 Stellar 特权服务 已连接</span>
+<span class="ln ok">ADB 通道 uid=2000 · 免 Root</span>
+<span class="ln ok">设备管理员 已激活 · 卸载封锁生效</span>
+<span class="ln ok">无障碍守护 运行中</span>
+<span class="ln ok">实时防护 已开启</span>
+<span class="ln dim">等待下一次巡检 · 30s</span></pre>
+        </div>
+        <div class="mini">
+          <span>com.claire.guard</span>
+          <span><b>v1.0</b> · arm64</span>
+          <span>LOCAL ONLY</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数据条 -->
+  <div class="stats">
+    <div class="wrap">
+      <div class="stat"><b>30s</b><span>实时巡检周期</span></div>
+      <div class="stat"><b>0</b><span>云端依赖与样本上传</span></div>
+      <div class="stat"><b>2</b><span>防护模式 · 基础 / 扩展</span></div>
+      <div class="stat"><b>GPL-3.0</b><span>开源 · 可自由二改</span></div>
+    </div>
+  </div>
+
+  <!-- 核心能力 -->
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="head reveal">
+        <div>
+          <div class="eyebrow">01 / CAPABILITIES</div>
+          <h2>从识别到处置，<br>全部发生在本地</h2>
+          <p class="lead">评分、签名、行为链与处置都不依赖云端。没有网络，防护依然完整。</p>
+        </div>
+      </div>
+      <div class="fgrid">
+        <div class="fcard reveal">
+          <span class="no">01</span>
+          <h3>加权评分引擎</h3>
+          <p>权限、设备管理员、无障碍、行为链多路信号加权评分。越过阈值自动处置，阈值可在日常 7 / 严格 4 之间切换。</p>
+        </div>
+        <div class="fcard reveal">
+          <span class="no">02</span>
+          <h3>签名库与深度分析</h3>
+          <p>安装即拆包比对签名基线与特征。签名只作为加权信号，不单独决定处置；未知变种仍可按行为链命中。</p>
+        </div>
+        <div class="fcard reveal">
+          <span class="no">03</span>
+          <h3>锁机识别</h3>
+          <p>OCR 识别勒索话术，结合界面结构判断锁机。话术缺失时，仍按行为与界面特征继续识别。</p>
+        </div>
+        <div class="fcard reveal">
+          <span class="no">04</span>
+          <h3>紧急介入</h3>
+          <p>悬浮面板压在锁机界面之上，音量键三连按或自动触发，无需解锁即可结束进程、冻结、卸载。</p>
+        </div>
+        <div class="fcard reveal">
+          <span class="no">05</span>
+          <h3>处置链</h3>
+          <p>冻结 → 断权 → 强删。内置 Device Owner 直达；通道受限时自动降级 Shizuku / shell，结果如实上报。</p>
+        </div>
+        <div class="fcard reveal">
+          <span class="no">06</span>
+          <h3>命令拦截</h3>
+          <p>拦截 <code>pm disable-user</code>、<code>pm uninstall</code> 等针对系统应用与自身的高危命令，防止病毒反打。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 处置链 -->
+  <section class="chain" id="chain">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">02 / DISPOSAL CHAIN</div>
+        <h2>发现即处置，<br>不给锁机留时间</h2>
+        <p class="lead">越过阈值后按固定顺序执行，每一步都有明确结果与降级路径。</p>
+      </div>
+      <div class="chain-grid">
+        <div class="cstep reveal">
+          <div class="idx">STEP 01</div>
+          <b>冻结</b>
+          <code>setApplicationHidden<br><em>进程即杀 · 图标消失</em></code>
+          <div class="note">应用无法继续运行，也无法出现在桌面。</div>
+        </div>
+        <div class="carrow">──▶</div>
+        <div class="cstep reveal">
+          <div class="idx">STEP 02</div>
+          <b>断权</b>
+          <code>PERMISSION_GRANT_STATE_DENIED<br><em>短信 · 通话 · 联系人 全部吊销</em></code>
+          <div class="note">切断继续作恶所需的敏感权限。</div>
+        </div>
+        <div class="carrow">──▶</div>
+        <div class="cstep reveal">
+          <div class="idx">STEP 03</div>
+          <b>强删</b>
+          <code>uninstallPackageWithActiveAdmins<br><em>无视卸载保护 · 就地清除</em></code>
+          <div class="note">即使应用持有设备管理员，也会被直接卸载。</div>
+        </div>
+      </div>
+      <div class="chain-foot reveal">通道受限时自动降级 Shizuku shell · 处置结果如实上报，不虚报成功</div>
+    </div>
+  </section>
+
+  <!-- 扩展模式 -->
+  <section id="extension">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">03 / EXTENSION MODE</div>
+        <h2>主程序被杀，<br>插件继续执行</h2>
+        <p class="lead">基础模式只在本机执行；扩展模式把处置同步给 AxManager 插件，持久压制、开机恢复、进程保活与无障碍守护一并接管。</p>
+      </div>
+      <div class="ext-grid">
+        <div class="term reveal">
+          <div class="bar"><i></i><i></i><i></i><span class="ttl">guard.sh · command shield</span></div>
+          <pre><span class="ln cmd">pm disable-user --user 0 com.android.settings</span>
+<span class="ln warn">已拦截 · 危险等级：致命（系统应用保护）</span>
+<span class="ln cmd">pm uninstall com.claire.guard</span>
+<span class="ln warn">已拦截 · 卸载封锁生效</span>
+<span class="ln ok">扩展模式：guard.sh 已恢复被禁用的系统应用</span>
+<span class="ln dim">plugin alive · revive interval 120s</span></pre>
+        </div>
+        <div class="reveal">
+          <div class="ext-list">
+            <div class="row"><i>01</i><div><b>持久压制</b>：处置同步为 disable-user / suspend，重启后仍然生效。</div></div>
+            <div class="row"><i>02</i><div><b>高级打断</b>：按自启次数封堵疾风判定的可疑应用，默认开启。</div></div>
+            <div class="row"><i>03</i><div><b>10 次处置升级</b>：同一应用被拦截后仍自启 10 次，插件冻结 + 循环强停，主程序强制卸载。</div></div>
+            <div class="row"><i>04</i><div><b>保活与恢复</b>：主进程保活、无障碍守护、开机恢复被禁用的系统核心应用。</div></div>
+          </div>
+          <div class="chips">
+            <span class="chip">持久压制</span>
+            <span class="chip">开机恢复</span>
+            <span class="chip">进程保活</span>
+            <span class="chip">无障碍守护</span>
+            <span class="chip">系统应用恢复</span>
+            <span class="chip hot">高级打断 · 默认开</span>
+            <span class="chip hot">10 次处置升级</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载 -->
+  <section class="dl" id="download">
+    <div class="wrap">
+      <div class="dl-card reveal">
+        <div class="dl-grid">
+          <div>
+            <span class="badge"><i></i>V1.0 · STABLE</span>
+            <h2>下载疾风反病毒</h2>
+            <p>单文件 APK，无需 Root。安装前请在系统中允许「安装未知应用」；首次启动会引导授予通知、悬浮窗与无障碍权限。</p>
+            <div class="dl-btns">
+              <a class="btn primary" href="https://github.com/GFsoftware-sys/jifeng-antivirus/releases/latest/download/jifeng-antivirus-1.0-arm64.apk">
+                下载 APK <span class="arr">↓</span>
+              </a>
+              <a class="btn ghost" href="https://github.com/GFsoftware-sys/jifeng-antivirus/releases" target="_blank" rel="noopener">全部版本</a>
+            </div>
+            <div class="dl-meta">
+              <span>13.2 MB</span>
+              <span>Android 8.0+</span>
+              <span>arm64-v8a</span>
+              <span>debug 签名 · 测试版</span>
+            </div>
+            <details class="hash">
+              <summary>校验 SHA-256</summary>
+              <code>200B4370ADC156A96712D1BCDB8D4CB1971BACA05D362F3A226ED1AC0A9D1221</code>
+            </details>
+          </div>
+          <div class="steps">
+            <div class="step"><span class="n">1</span><div><b>安装 APK</b><p>下载后允许未知来源安装，覆盖安装前请先关闭旧版防卸载保护。</p></div></div>
+            <div class="step"><span class="n">2</span><div><b>授予权限</b><p>打开应用，按引导授予通知、悬浮窗与无障碍服务权限。</p></div></div>
+            <div class="step"><span class="n">3</span><div><b>激活处置通道</b><p>可选：激活设备所有者或连接 Shizuku，用于系统级冻结与强删。</p></div></div>
+            <div class="step"><span class="n">4</span><div><b>开启扩展模式</b><p>需要持久压制时，开启扩展模式并在 AxManager 中导入插件。</p></div></div>
+            <div class="qq-card">
+              <div>
+                <div class="k">QQ 交流群</div>
+                <div class="v">1129514367</div>
+              </div>
+              <button type="button" id="copyQQ">复制群号</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">04 / FAQ</div>
+        <h2>常见问题</h2>
+        <p class="lead">关于权限、卸载与误报，先把最容易困惑的地方说清楚。</p>
+      </div>
+      <div class="faq-list reveal">
+        <details class="faq-item">
+          <summary>需要 Root 吗？<span class="pm">+</span></summary>
+          <div class="a">不需要。冻结、断权与强删优先使用设备所有者（Device Owner）；未激活时会降级到 Shizuku 或受限 shell，部分能力可能不可用。</div>
+        </details>
+        <details class="faq-item">
+          <summary>会上传我的数据吗？<span class="pm">+</span></summary>
+          <div class="a">不会。评分、签名比对、OCR 与日志全部在设备本地完成，项目没有云端查杀接口，也不会上传样本。</div>
+        </details>
+        <details class="faq-item">
+          <summary>为什么可能被其他安全软件报毒？<span class="pm">+</span></summary>
+          <div class="a">疾风会申请无障碍、设备管理员、悬浮窗等高权限，容易被其他引擎按高危行为误判。请核对下载来源与 SHA-256，或直接从源码自行构建。</div>
+        </details>
+        <details class="faq-item">
+          <summary>怎么卸载疾风？<span class="pm">+</span></summary>
+          <div class="a">先在设置中关闭「防卸载保护」并解除设备管理员，然后正常卸载；也可以使用 <code>adb uninstall com.claire.guard</code>。</div>
+        </details>
+        <details class="faq-item">
+          <summary>支持哪些设备与系统？<span class="pm">+</span></summary>
+          <div class="a">Android 8.0（API 26）及以上；当前发布包为 arm64-v8a。其他 ABI 可自行从源码构建。</div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <div class="mk">疾风</div>
+        <p>免 Root 的本地反病毒与反锁机工具。纯本地判定，数据不出设备。<br>本项目仅供自有设备的安全防护与授权测试使用。</p>
+      </div>
+      <div class="foot-links">
+        <div class="foot-col">
+          <h4>Project</h4>
+          <a href="https://github.com/GFsoftware-sys/jifeng-antivirus" target="_blank" rel="noopener">GitHub 仓库</a>
+          <a href="https://github.com/GFsoftware-sys/jifeng-antivirus/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="https://github.com/GFsoftware-sys/jifeng-antivirus/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0 许可证</a>
+          <a href="promo.html">宣传片</a>
+        </div>
+        <div class="foot-col">
+          <h4>Community</h4>
+          <a href="https://github.com/GFsoftware-sys/jifeng-antivirus/issues" target="_blank" rel="noopener">问题反馈</a>
+          <a href="#" id="copyQQFoot">QQ 群 1129514367</a>
+          <a href="https://github.com/GFsoftware-sys" target="_blank" rel="noopener">作者主页</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 jifeng-antivirus · GPL-3.0</span>
+      <span>请遵守当地法律法规 · 使用风险自负</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast">已复制 QQ 群号</div>
+
+<script>
+(function(){
+  var nav = document.getElementById('nav');
+  var progress = document.getElementById('progress');
+  var glow = document.getElementById('cursorGlow');
+  var toast = document.getElementById('toast');
+
+  function onScroll(){
+    var y = window.scrollY || document.documentElement.scrollTop;
+    nav.classList.toggle('scrolled', y > 24);
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (h > 0 ? (y / h * 100) : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+  }
+
+  var glowTimer = null;
+  window.addEventListener('mousemove', function(e){
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    glow.style.opacity = '1';
+    glow.style.left = (e.clientX - 260) + 'px';
+    glow.style.top = (e.clientY - 260) + 'px';
+    clearTimeout(glowTimer);
+    glowTimer = setTimeout(function(){ glow.style.opacity = '0'; }, 900);
+  });
+
+  function copyQQ(e){
+    if (e) e.preventDefault();
+    var text = '1129514367';
+    function done(){ toast.classList.add('on'); setTimeout(function(){ toast.classList.remove('on'); }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch(err) {}
+      document.body.removeChild(ta);
+    }
+  }
+  var b1 = document.getElementById('copyQQ');
+  var b2 = document.getElementById('copyQQFoot');
+  if (b1) b1.addEventListener('click', copyQQ);
+  if (b2) b2.addEventListener('click', copyQQ);
+})();
+</script>
+</body>
+</html>

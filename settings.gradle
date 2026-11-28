@@ -1,0 +1,67 @@
+pluginManagement {
+    repositories {
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    plugins {
+        id 'com.android.application' version '8.13.2'
+        id 'com.android.library' version '8.13.2'
+        id 'org.jetbrains.kotlin.android' version '2.3.21'
+        id 'org.jetbrains.kotlin.plugin.compose' version '2.3.21'
+        id 'com.google.devtools.ksp' version '2.3.12'
+        id 'dev.rikka.tools.refine' version '4.4.0'
+        id 'dev.rikka.tools.autoresconfig' version '1.2.2'
+        id 'dev.rikka.tools.materialthemebuilder' version '1.5.1'
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        google()
+        mavenCentral()
+        mavenLocal()
+        maven {
+            url 'https://jitpack.io'
+            content {
+                includeGroup 'com.github.topjohnwu.libsu'
+                includeGroup 'com.github.Kyant0'
+                includeGroup 'com.github.jeziellago'
+            }
+        }
+    }
+    versionCatalogs {
+        apiLibs { from(files('embedded/api/api.versions.toml')) }
+        serverLibs { from(files('embedded/server/server.versions.toml')) }
+        managerLibs { from(files('embedded/manager/manager.versions.toml')) }
+    }
+}
+rootProject.name = "jifeng"
+include ':app'
+// Stellar 内置特权栈：模块名与上游 project(':xxx') 依赖保持一致
+include ':aidl'
+project(':aidl').projectDir = file('embedded/aidl')
+include ':shared'
+project(':shared').projectDir = file('embedded/shared')
+include ':api'
+project(':api').projectDir = file('embedded/api')
+include ':provider'
+project(':provider').projectDir = file('embedded/provider')
+include ':userservice'
+project(':userservice').projectDir = file('embedded/userservice')
+include ':shizuku-aidl'
+project(':shizuku-aidl').projectDir = file('embedded/shizuku/aidl')
+include ':shizuku-api'
+project(':shizuku-api').projectDir = file('embedded/shizuku/api')
+include ':server'
+project(':server').projectDir = file('embedded/server')
+include ':manager'
+project(':manager').projectDir = file('embedded/manager')
+
+// 疾风扩展模块：独立 Xposed 模块 APK，构建后以内置资产打进主 App
+include ':guardxposed'

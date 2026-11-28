@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 澎湃 OS 危险按钮：深红胶囊（24dp 圆角）+ 白色按压波纹 -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#55FFFFFF">
+    <item>
+        <shape>
+            <corners android:radius="24dp" />
+            <solid android:color="#C62828" />
+        </shape>
+    </item>
+</ripple>

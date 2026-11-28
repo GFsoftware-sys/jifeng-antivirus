@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 紧急介入面板：威胁类别徽章（危险色统一样式，两类不区分配色） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#C62828" />
+    <corners android:radius="6dp" />
+</shape>
