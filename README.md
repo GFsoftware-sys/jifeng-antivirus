@@ -8,7 +8,8 @@
 
 ## 下载
 
-- 官网：[https://GFsoftware-sys.github.io/jifeng-antivirus/](https://GFsoftware-sys.github.io/jifeng-antivirus/)
+- 官网：[https://jifeng-av.cc.cd/](https://jifeng-av.cc.cd/)
+- GitHub Pages：[https://gfsoftware-sys.github.io/jifeng-antivirus/](https://gfsoftware-sys.github.io/jifeng-antivirus/)
 - 最新版本：[GitHub Releases](https://github.com/GFsoftware-sys/jifeng-antivirus/releases)
 - QQ 交流群：**1129514367**
 
