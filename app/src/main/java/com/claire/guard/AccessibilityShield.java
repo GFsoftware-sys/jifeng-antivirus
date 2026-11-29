@@ -45,6 +45,10 @@ public final class AccessibilityShield {
     private static String lastRestoredSig = "";
     private static long lastLogAt;
     private static long lastWriteLogAt;
+    /** 澎湃 OS 对无障碍写入的退避：系统把写入撤销后暂停重试，避免“开开又关上”的死循环。 */
+    private static volatile long hyperOsBackoffUntil;
+    private static volatile long lastHyperOsWriteAt;
+    private static volatile int hyperOsFailCount;
 
     private AccessibilityShield() {
     }
@@ -106,9 +110,8 @@ public final class AccessibilityShield {
             String cur = Settings.Secure.getString(
                     c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
             // 快路径：有 WRITE_SECURE_SETTINGS，直接本地写回（无需 Shizuku）
-            // HyperOS 3 会把这种写入判定为异常修改并立即关闭写入者的无障碍服务，
-            // 因此在该 ROM 上只读不写，避免“开开又立马关”。
-            if (hasWrite(c) && !DeviceCompat.isHyperOs3()) ensureSelfSettings(c, cur, true);
+            // 澎湃 OS 会限制第三方直写，统一交给 ensureSelfSettings 内的退避逻辑处理
+            if (hasWrite(c)) ensureSelfSettings(c, cur, true);
             // 兜底：组件/包被 pm disable 时只有 shell 能恢复（force=true 跳过节流）
             if (ShizukuShell.ready()) {
                 ShizukuShell.keepSelfAccessibility(c, cur, true);
@@ -137,6 +140,33 @@ public final class AccessibilityShield {
         if (raw == null) return;
         raw = raw.trim();
         if ("null".equals(raw)) raw = "";
+
+        // 澎湃 OS：检测写入是否被系统立刻撤销。被撤销则进入退避，避免每 10 秒
+        // 写一次又被关一次，同时也给日志留下明确原因，方便用户按提示放行后台。
+        if (writeGranted && DeviceCompat.isHyperOs()) {
+            long now = SystemClock.elapsedRealtime();
+            boolean listed = containsOwner(raw, c.getPackageName());
+            int master = 1;
+            try {
+                master = Settings.Secure.getInt(c.getContentResolver(),
+                        Settings.Secure.ACCESSIBILITY_ENABLED, 1);
+            } catch (Throwable ignored) {
+            }
+            boolean revoked = lastHyperOsWriteAt > 0
+                    && now - lastHyperOsWriteAt < 20_000 && (!listed || master != 1);
+            if (revoked) {
+                hyperOsFailCount++;
+                long backoff = hyperOsFailCount >= 3 ? 30 * 60_000L : 5 * 60_000L;
+                hyperOsBackoffUntil = now + backoff;
+                lastHyperOsWriteAt = 0;
+                Prefs.addLog(c, "澎湃OS拦截了无障碍自动写回（疾风服务被系统关闭）；"
+                        + "已暂停自动写回 " + (backoff / 60_000) + " 分钟。"
+                        + "请在系统设置中允许疾风自启动、电池设为无限制，然后手动开启无障碍");
+            } else if (listed && master == 1
+                    && now - lastHyperOsWriteAt > 30_000) {
+                hyperOsFailCount = 0;
+            }
+        }
 
         if (shell) {
             PackageManager pm = c.getPackageManager();
@@ -198,7 +228,7 @@ public final class AccessibilityShield {
         }
 
         // 疾风自己的保活：快路径直接写设置；组件级禁用再交给 Shizuku
-        if (writeGranted && !DeviceCompat.isHyperOs3()) ensureSelfSettings(c, raw, false);
+        if (writeGranted) ensureSelfSettings(c, raw, false);
         if (shell) ShizukuShell.keepSelfAccessibility(c, raw, false);
     }
 
@@ -212,7 +242,7 @@ public final class AccessibilityShield {
                         if (!Prefs.isProtect(c)) return;
                         String cur = Settings.Secure.getString(c.getContentResolver(),
                                 Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-                        if (!DeviceCompat.isHyperOs3()) ensureSelfSettings(c, cur, false);
+                        ensureSelfSettings(c, cur, false);
                         if (ShizukuShell.ready()) {
                             ShizukuShell.keepSelfAccessibility(c, cur, false);
                         }
@@ -247,15 +277,18 @@ public final class AccessibilityShield {
      */
     private static boolean ensureSelfSettings(Context c, String cur, boolean forceLog) {
         if (!hasWrite(c)) return false;
-        if (DeviceCompat.isHyperOs3()) {
+        // 澎湃OS：系统会把第三方写回判定为异常并反复关闭无障碍服务（表现为开关闪烁、
+        // 触控卡顿）。这里彻底停止自动写回，只保留 shell 组件级恢复，避免影响日常使用。
+        if (DeviceCompat.isHyperOs()) {
             long now = SystemClock.elapsedRealtime();
             if (forceLog || now - lastWriteLogAt > LOG_THROTTLE_MS) {
                 lastWriteLogAt = now;
-                Prefs.addLog(c, "HyperOS 3 限制：已停止直接写回无障碍设置，"
-                        + "避免被系统判定为异常修改并关闭疾风无障碍；如被关闭请手动重新开启");
+                Prefs.addLog(c, "澎湃OS：已停止自动写回无障碍设置，"
+                        + "请手动开启无障碍或放行自启动/电池限制");
             }
             return false;
         }
+        boolean hyper = DeviceCompat.isHyperOs();
         String self = new ComponentName(c, AutoGrantService.class).flattenToString();
         boolean changed = false;
         try {
@@ -284,9 +317,13 @@ public final class AccessibilityShield {
         }
         if (changed) {
             long now = SystemClock.elapsedRealtime();
+            if (hyper) lastHyperOsWriteAt = now;
             if (forceLog || now - lastWriteLogAt > LOG_THROTTLE_MS) {
                 lastWriteLogAt = now;
-                Prefs.addLog(c, "无障碍保活：已通过 WRITE_SECURE_SETTINGS 把疾风无障碍补回启用状态");
+                Prefs.addLog(c, hyper
+                        ? "无障碍保活：已在澎湃OS上尝试写回疾风无障碍，"
+                        + "若随后被系统关闭会自动进入保护期"
+                        : "无障碍保活：已通过 WRITE_SECURE_SETTINGS 把疾风无障碍补回启用状态");
             }
         }
         return changed;

@@ -133,7 +133,11 @@ public class MainActivity extends Activity {
 
         // 打开即检测 Dhizuku 安装情况，缺失进入权限配置引导页（唯一安装引导入口，
         // 授权在 Dhizuku 应用内完成，本应用不依赖 Shizuku）
+        // 默认白名单：首次启动时把已安装的常用应用加白，避免误报微信/输入法
+        DefaultWhitelist.applyIfNeeded(this);
         if (SetupGuideActivity.needed(MainActivity.this)) {
+            // 引导只在第一次启动时弹一次
+            Prefs.markGuideShown(this);
             startActivity(new Intent(MainActivity.this, SetupGuideActivity.class));
         } else if (Prefs.isOcr(this) && !OcrCaptureService.isRunning()
                 && !Prefs.isOcrCaptureSkip(this)) {

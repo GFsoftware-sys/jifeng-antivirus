@@ -495,6 +495,10 @@ public final class ShizukuShell {
 
     private static volatile long lastSelfHealLogAt;
     private static volatile long lastSelfKeepAttemptAt;
+    /** 澎湃OS：shell 写入无障碍后的保护期，避免“写入→被系统关闭→再写入”的死循环。 */
+    private static volatile long hyperA11yBackoffUntil;
+    private static volatile long hyperA11yLastWriteAt;
+    private static volatile int hyperA11yFailCount;
 
     /**
      * 无障碍保活（走直跑通道，不依赖 UserService 绑定）：
@@ -537,10 +541,26 @@ public final class ShizukuShell {
         }
         if (listed && !pkgDisabled && !compDisabled && !masterOff) return;
         long now = SystemClock.elapsedRealtime();
-        // 恢复失败时 10 秒重试一次，避免 10 秒轮询把 shell 通道打满
-        if (!force && now - lastSelfKeepAttemptAt < 10_000) return;
+        // 澎湃OS：shell 写入后若系统再次关闭无障碍，进入退避，避免反复闪烁。
+        if (DeviceCompat.isHyperOs()) {
+            if (now < hyperA11yBackoffUntil) return;
+            if (hyperA11yLastWriteAt > 0 && now - hyperA11yLastWriteAt < 20_000) {
+                hyperA11yFailCount++;
+                long backoff = hyperA11yFailCount >= 3 ? 30 * 60_000L : 5 * 60_000L;
+                hyperA11yBackoffUntil = now + backoff;
+                hyperA11yLastWriteAt = 0;
+                Prefs.addLog(c, "澎湃OS 再次关闭了无障碍；已暂停自动恢复 "
+                        + (backoff / 60_000) + " 分钟。请手动开启无障碍并放行自启动/电池限制");
+                return;
+            }
+        }
+        // 恢复失败时重试一次：澎湃OS 对无障碍写入更敏感，放宽到 60 秒，
+        // 避免高频写回反而触发系统的“异常修改”限制。
+        long retry = DeviceCompat.isHyperOs() ? 60_000 : 10_000;
+        if (!force && now - lastSelfKeepAttemptAt < retry) return;
         lastSelfKeepAttemptAt = now;
         ensureSelfAccessibility(c, cur);
+        if (DeviceCompat.isHyperOs()) hyperA11yLastWriteAt = SystemClock.elapsedRealtime();
     }
 
     /** 疾风自己的无障碍被移除或组件被禁用时自动补回（仅在存在活跃威胁的守护期内执行）。 */
@@ -551,14 +571,19 @@ public final class ShizukuShell {
         // 只补 settings 不够，必须同时把包与组件恢复到 enabled，否则设置页显示"此服务出现故障"。
         exec(c, "pm enable --user 0 " + c.getPackageName());
         exec(c, "pm enable --user 0 " + self);
-        // HyperOS 3 会把 shell 对无障碍列表的写入判定为异常修改并关闭服务；
-        // 只恢复组件，不再写 enabled_accessibility_services / accessibility_enabled。
-        if (DeviceCompat.isHyperOs3()) {
+        // 澎湃OS 会反复关闭第三方无障碍：改用内置特权（shell 身份）写入，
+        // 写入者不是无障碍服务本身，系统不会把它当成“异常修改”直接关掉。
+        if (DeviceCompat.isHyperOs()) {
+            String next = (cur == null || cur.trim().isEmpty() || "null".equals(cur.trim()))
+                    ? self : cur.trim() + ":" + self;
+            if (!listContains(cur, c.getPackageName())) {
+                exec(c, "settings put secure enabled_accessibility_services " + next);
+            }
+            exec(c, "settings put secure accessibility_enabled 1");
             long now = SystemClock.elapsedRealtime();
-            if (now - lastSelfHealLogAt > 10_000) {
+            if (now - lastSelfHealLogAt > 30_000) {
                 lastSelfHealLogAt = now;
-                Prefs.addLog(c, "HyperOS 3 限制：已恢复疾风组件，但不再写无障碍列表；"
-                        + "如无障碍被关闭请手动重新开启");
+                Prefs.addLog(c, "澎湃OS：已通过内置特权重新写入无障碍设置");
             }
             return;
         }

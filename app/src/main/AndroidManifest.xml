@@ -44,6 +44,13 @@
         <package android:name="moe.shizuku.privileged.api" />
         <!-- 扩展模式：检测 AxManager（Axeron Manager）是否安装 -->
         <package android:name="frb.axeron.manager" />
+        <!-- 同类安全软件检测：比赛报名名单中的包名 -->
+        <package android:name="com.youlong.tool" />
+        <package android:name="com.latools.app" />
+        <package android:name="mio.lock.kill" />
+        <package android:name="com.warning.shieldcore" />
+        <package android:name="com.xiaoshan.antivirus" />
+        <package android:name="com.nianfan.tool" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="application/zip" />

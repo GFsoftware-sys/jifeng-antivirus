@@ -11,6 +11,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -117,13 +118,13 @@ public class SetupGuideActivity extends Activity {
 
     /** 是否需要进入引导页（Dhizuku 未安装）。授权状态不阻塞主界面，页面内可直接申请。 */
     public static boolean needed(Context c) {
-        return !isInstalled(c, DHIZUKU_PACKAGE);
+        return !Prefs.isGuideShown(c);
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(buildUi());
+        setContentView(buildGuideUi());
     }
 
     @Override
@@ -132,316 +133,602 @@ public class SetupGuideActivity extends Activity {
         refresh();
     }
 
-    private View buildUi() {
-        int pad = (int) (getResources().getDisplayMetrics().density * 16);
+    private View buildGuideUi() {
+        final int pad = dp(20);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xFFF7F7F8);
 
         ScrollView scroll = new ScrollView(this);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(pad, pad, pad, pad);
-        scroll.addView(root);
+        scroll.setFillViewport(true);
+        scroll.setClipToPadding(false);
+        root.addView(scroll);
 
-        TextView title = new TextView(this);
-        title.setText("配置防护步骤");
-        title.setTextSize(22);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(pad, dp(32), pad, dp(140));
+        scroll.addView(content);
+
+        LinearLayout brandRow = new LinearLayout(this);
+        brandRow.setOrientation(LinearLayout.HORIZONTAL);
+        brandRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.widget.ImageView appIcon = new android.widget.ImageView(this);
+        appIcon.setImageResource(R.mipmap.ic_launcher_round);
+        brandRow.addView(appIcon, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        TextView brand = text("疾风反病毒", 14, 0xFFC62828);
+        brand.setTypeface(null, Typeface.BOLD);
+        brand.setLetterSpacing(0.08f);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        blp.leftMargin = dp(10);
+        brandRow.addView(brand, blp);
+        content.addView(brandRow);
+
+        TextView title = text("开始使用疾风", 30, 0xFF111111);
         title.setTypeface(null, Typeface.BOLD);
-        title.setPadding(0, pad, 0, pad / 2);
-        root.addView(title);
-
-        TextView desc = new TextView(this);
-        desc.setText("疾风已内置 Stellar 特权服务端，不再需要安装 Shizuku。\n"
-                + "按下面顺序完成配置即可获得完整防护能力：\n"
-                + "① 激活设备管理员（防卸载）\n"
-                + "② 无线调试配对（通知栏输入 6 位配对码）\n"
-                + "③ 开启无障碍、悬浮窗、忽略电池优化\n"
-                + "④（可选）在权限中心申请内置设备所有者（冻结/断权/防卸载统一走它）\n"
-                + "内置模式下特权授权由服务端自动授予，无需手动点允许。");
-        desc.setTextSize(14);
-        desc.setPadding(0, 0, 0, pad);
-        root.addView(desc);
-
-        root.addView(statusLine("设备管理员防卸载（第 1 步，手动激活）", DhizukuGuard.isProtected(this)));
-        root.addView(statusLine("内置 Stellar 特权服务已随 APK 打包", true));
-        root.addView(statusLine("内置特权服务运行中（第 2 步，需无线调试配对启动）", shizukuRunning()));
-        root.addView(statusLine("内置特权已授权疾风（内置模式自动授予）", shizukuReady(this)));
-        root.addView(statusLine("无障碍服务（第 3 步，锁机病毒覆盖窗检测前提）", accessibilityEnabled()));
-        root.addView(statusLine("悬浮窗权限（第 3 步，防御介入覆盖层）", overlayGranted()));
-        root.addView(statusLine("忽略电池优化（第 3 步，防护服务后台常驻）", batteryIgnored()));
-        root.addView(statusLine("内置设备所有者（可选增强：冻结/断权/防卸载）",
-                DhizukuGuard.isSelfDeviceOwner(this)));
-
-        Button pcBtn = new Button(this);
-        pcBtn.setBackgroundResource(R.drawable.bg_glass_button);
-        pcBtn.setTextColor(0xFFFFFFFF);
-        pcBtn.setText("打开权限中心（逐项查看授权状态）");
-        pcBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(SetupGuideActivity.this, PermissionCenterActivity.class));
-            }
-        });
-        LinearLayout.LayoutParams pclp = new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        pclp.topMargin = pad;
-        pcBtn.setLayoutParams(pclp);
-        root.addView(pcBtn);
+        tlp.topMargin = dp(22);
+        content.addView(title, tlp);
 
-        if (!ShieldAdminReceiver.isActive(this)) {
-            Button adminBtn = new Button(this);
-            adminBtn.setBackgroundResource(R.drawable.bg_glass_button);
-            adminBtn.setTextColor(0xFFFFFFFF);
-            adminBtn.setText("① 手动激活设备管理员（防卸载）");
-            adminBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    ShieldAdminReceiver.requestActivate(SetupGuideActivity.this);
-                }
-            });
-            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            alp.topMargin = pad;
-            adminBtn.setLayoutParams(alp);
-            root.addView(adminBtn);
-        } else if (!ShieldAdminReceiver.isUninstallBlocked(this)) {
-            Button reapplyBtn = new Button(this);
-            reapplyBtn.setBackgroundResource(R.drawable.bg_glass_button);
-            reapplyBtn.setTextColor(0xFFFFFFFF);
-            reapplyBtn.setText("重新应用防卸载封锁");
-            reapplyBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    DhizukuGuard.applyNow(SetupGuideActivity.this,
-                            new DhizukuGuard.ResultListener() {
-                                @Override
-                                public void onResult(boolean ok, String message) {
-                                    Toast.makeText(SetupGuideActivity.this, message,
-                                            Toast.LENGTH_LONG).show();
-                                    refresh();
-                                }
-                            });
-                }
-            });
-            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            rlp.topMargin = pad;
-            reapplyBtn.setLayoutParams(rlp);
-            root.addView(reapplyBtn);
-        }
-
-        // 内置 Stellar 第 2 步：无线调试配对（类 Shizuku），ADB 命令仅作备用。
-        if (!shizukuRunning()) {
-            Button pairBtn = new Button(this);
-            pairBtn.setBackgroundResource(R.drawable.bg_glass_button);
-            pairBtn.setTextColor(0xFFFFFFFF);
-            pairBtn.setText("② 无线调试配对（通知栏输入配对码）");
-            pairBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(
-                            Manifest.permission.POST_NOTIFICATIONS)
-                            != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                                REQ_NOTIFICATION);
-                        return;
-                    }
-                    StellarWirelessSetup.showPairDialog(SetupGuideActivity.this);
-                }
-            });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = pad;
-            pairBtn.setLayoutParams(lp);
-            root.addView(pairBtn);
-
-            Button startBtn = new Button(this);
-            startBtn.setBackgroundResource(R.drawable.bg_glass_button);
-            startBtn.setTextColor(0xFFFFFFFF);
-            startBtn.setText("② 备用：复制 ADB 启动命令");
-            startBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    String starter = getApplicationInfo().nativeLibraryDir + "/libstellar.so";
-                    String cmd = "adb shell " + starter + " --apk="
-                            + getApplicationInfo().sourceDir;
-                    try {
-                        android.content.ClipboardManager cm =
-                                (android.content.ClipboardManager)
-                                        getSystemService(CLIPBOARD_SERVICE);
-                        if (cm != null) {
-                            cm.setPrimaryClip(android.content.ClipData.newPlainText(
-                                    "内置 Stellar starter", cmd));
-                        }
-                        Toast.makeText(SetupGuideActivity.this,
-                                "已复制，连接 ADB 执行一次即可：\n" + cmd,
-                                Toast.LENGTH_LONG).show();
-                    } catch (Exception e) {
-                        Toast.makeText(SetupGuideActivity.this, cmd, Toast.LENGTH_LONG).show();
-                    }
-                }
-            });
-            LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp2.topMargin = pad / 2;
-            startBtn.setLayoutParams(lp2);
-            root.addView(startBtn);
-
-            // 雷电/夜神等模拟器：本机 ADB 5555 直接启动，不需要无线调试配对
-            Button localAdbBtn = new Button(this);
-            localAdbBtn.setBackgroundResource(R.drawable.bg_glass_button);
-            localAdbBtn.setTextColor(0xFFFFFFFF);
-            localAdbBtn.setText("② 本机 ADB 5555 一键启动");
-            localAdbBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    StellarWirelessSetup.startLocalAdb(SetupGuideActivity.this);
-                }
-            });
-            LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp3.topMargin = pad / 2;
-            localAdbBtn.setLayoutParams(lp3);
-            root.addView(localAdbBtn);
-        } else if (!shizukuReady(this)) {
-            Button szReqBtn = new Button(this);
-            szReqBtn.setBackgroundResource(R.drawable.bg_glass_button);
-            szReqBtn.setTextColor(0xFFFFFFFF);
-            szReqBtn.setText("② 请求内置特权授权（内置模式通常无需手动）");
-            szReqBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    requestShizukuPermission();
-                }
-            });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = pad;
-            szReqBtn.setLayoutParams(lp);
-            root.addView(szReqBtn);
-        }
-
-        if (!accessibilityEnabled()) {
-            Button a11yBtn = new Button(this);
-            a11yBtn.setBackgroundResource(R.drawable.bg_glass_button);
-            a11yBtn.setTextColor(0xFFFFFFFF);
-            a11yBtn.setText("③ 去开启无障碍服务");
-            a11yBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    try {
-                        startActivity(new Intent(
-                                android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));
-                    } catch (ActivityNotFoundException e) {
-                        Toast.makeText(SetupGuideActivity.this,
-                                "无法打开无障碍设置", Toast.LENGTH_SHORT).show();
-                    }
-                }
-            });
-            LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp3.topMargin = pad / 2;
-            a11yBtn.setLayoutParams(lp3);
-            root.addView(a11yBtn);
-        }
-
-        if (!overlayGranted()) {
-            Button overlayBtn = new Button(this);
-            overlayBtn.setBackgroundResource(R.drawable.bg_glass_button);
-            overlayBtn.setTextColor(0xFFFFFFFF);
-            overlayBtn.setText("③ 去授权悬浮窗");
-            overlayBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    try {
-                        startActivity(new Intent(
-                                android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                Uri.parse("package:" + getPackageName())));
-                    } catch (ActivityNotFoundException e) {
-                        Toast.makeText(SetupGuideActivity.this,
-                                "无法打开悬浮窗设置", Toast.LENGTH_SHORT).show();
-                    }
-                }
-            });
-            LinearLayout.LayoutParams lp4 = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp4.topMargin = pad / 2;
-            overlayBtn.setLayoutParams(lp4);
-            root.addView(overlayBtn);
-        }
-
-        if (!batteryIgnored()) {
-            // 直接弹系统"允许忽略电池优化"确认框，用户手动点允许即完成；
-            // 设备管理员无法自动代授此项（两者是独立机制）。
-            Button batteryBtn = new Button(this);
-            batteryBtn.setBackgroundResource(R.drawable.bg_glass_button);
-            batteryBtn.setTextColor(0xFFFFFFFF);
-            batteryBtn.setText("③ 去开启忽略电池优化");
-            batteryBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    try {
-                        startActivity(new Intent(
-                                android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                Uri.parse("package:" + getPackageName())));
-                        Prefs.addLog(SetupGuideActivity.this, "已引导用户开启忽略电池优化（后台常驻）");
-                    } catch (ActivityNotFoundException e) {
-                        // 个别 ROM 禁用该入口：兜底跳电池优化总列表页手动找疾风
-                        try {
-                            startActivity(new Intent(
-                                    android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-                        } catch (ActivityNotFoundException e2) {
-                            Toast.makeText(SetupGuideActivity.this,
-                                    "无法打开电池优化设置", Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                }
-            });
-            LinearLayout.LayoutParams lp5 = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp5.topMargin = pad / 2;
-            batteryBtn.setLayoutParams(lp5);
-            root.addView(batteryBtn);
-        }
-
-        // 第 4 步（可选）：内置设备所有者（冻结/断权/防卸载）
-        Button doBtn = new Button(this);
-        doBtn.setBackgroundResource(R.drawable.bg_glass_button);
-        doBtn.setTextColor(0xFFFFFFFF);
-        doBtn.setText("④ 申请内置设备所有者（可选增强）");
-        doBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(SetupGuideActivity.this, PermissionCenterActivity.class));
-            }
-        });
-        LinearLayout.LayoutParams lpDo = new LinearLayout.LayoutParams(
+        TextView sub = text("完成以下授权，防护才能生效。未完成的可以稍后在权限中心补齐。",
+                14, 0xFF7A7A7A);
+        sub.setLineSpacing(dp(5), 1f);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        lpDo.topMargin = pad;
-        doBtn.setLayoutParams(lpDo);
-        root.addView(doBtn);
+        slp.topMargin = dp(10);
+        content.addView(sub, slp);
 
-        TextView hint = new TextView(this);
-        hint.setText("提示：\n"
-                + "· 支持本机 ADB 5555 的设备用「本机 ADB 5555 一键启动」，不需要无线调试配对。\n"
-                + "· 真机用无线调试配对；每次开机后需重新启动一次特权服务。\n"
-                + "· 内置设备所有者属于可选增强，未申请不影响内置特权的主要防护能力。\n"
-                + "· 配置完成后按返回键回到主界面即可继续。");
-        hint.setTextSize(13);
-        hint.setTextColor(0x99000000);
-        hint.setPadding(0, pad * 2, 0, 0);
-        root.addView(hint);
+        content.addView(privStepCard());
+        content.addView(a11yStepCard(accessibilityEnabled(), overlayGranted(), batteryIgnored()));
 
-        return scroll;
+        View similar = similarAppsCard();
+        if (similar != null) {
+            content.addView(similar);
+        }
+        if (DeviceCompat.isHyperOs()) {
+            content.addView(hyperOsCard());
+        }
+
+        TextView hint = text("完成后会自动把已安装的微信、输入法等常用应用加入白名单。",
+                12, 0xFF9A9A9A);
+        hint.setLineSpacing(dp(4), 1f);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = dp(18);
+        content.addView(hint, hlp);
+
+        LinearLayout bottom = new LinearLayout(this);
+        bottom.setOrientation(LinearLayout.VERTICAL);
+        bottom.setBackgroundColor(0xFFFFFFFF);
+        bottom.setPadding(pad, dp(12), pad, dp(14));
+        bottom.setElevation(dp(10));
+        FrameLayout.LayoutParams botLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT);
+        botLp.gravity = android.view.Gravity.BOTTOM;
+        bottom.setLayoutParams(botLp);
+
+        Button primary = new Button(this);
+        primary.setText("开始使用");
+        primary.setAllCaps(false);
+        primary.setTextSize(16);
+        primary.setTextColor(0xFFFFFFFF);
+        primary.setTypeface(null, Typeface.BOLD);
+        primary.setBackgroundResource(R.drawable.bg_guide_primary);
+        primary.setMinHeight(0);
+        primary.setMinimumHeight(0);
+        primary.setStateListAnimator(null);
+        primary.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                DefaultWhitelist.applyIfNeeded(SetupGuideActivity.this);
+                Prefs.markGuideShown(SetupGuideActivity.this);
+                finish();
+            }
+        });
+        bottom.addView(primary, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(52)));
+
+        TextView later = text("稍后设置", 14, 0xFF8A8A8A);
+        later.setGravity(android.view.Gravity.CENTER);
+        later.setPadding(0, dp(12), 0, dp(2));
+        later.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                DefaultWhitelist.applyIfNeeded(SetupGuideActivity.this);
+                Prefs.markGuideShown(SetupGuideActivity.this);
+                finish();
+            }
+        });
+        bottom.addView(later, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        root.addView(bottom);
+        return root;
+    }
+
+    private View privStepCard() {
+        boolean running = shizukuRunning();
+        boolean ready = shizukuReady(this);
+        View card = stepCard("01", "内置特权服务",
+                "通过无线调试配对启动内置 Stellar 服务；模拟器可用本机 ADB 5555。",
+                running && ready,
+                !running ? "无线调试配对" : (!ready ? "请求特权授权" : null),
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if (!shizukuRunning()) {
+                            requestPair();
+                        } else {
+                            requestShizukuPermission();
+                        }
+                    }
+                });
+        if (card instanceof LinearLayout) {
+            LinearLayout box = (LinearLayout) card;
+            box.addView(stateRow("服务运行", running));
+            box.addView(stateRow("特权已授权疾风", ready));
+            if (!running) {
+                addTextAction(box, "备用：复制 ADB 启动命令", new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        copyAdbCommand();
+                    }
+                });
+            }
+        }
+        return card;
+    }
+
+    private View doStepCard() {
+        boolean done = DhizukuGuard.isSelfDeviceOwner(this);
+        boolean blocked = ShieldAdminReceiver.isUninstallBlocked(this);
+        View card = stepCard("03", "设备所有者",
+                "通过扩展模式插件申请设备所有者，激活后自动接管卸载封锁；"
+                        + "冻结、断权、强删统一走内置 DO。",
+                done,
+                done ? null : "通过插件申请设备所有者",
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        requestDeviceOwnerFromGuide();
+                    }
+                });
+        if (card instanceof LinearLayout) {
+            LinearLayout box = (LinearLayout) card;
+            box.addView(stateRow("设备所有者", done));
+            box.addView(stateRow("卸载封锁", done && blocked));
+        }
+        return card;
+    }
+
+    private View stateRow(String name, boolean ok) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(10), 0, 0);
+        TextView label = text(name, 14, 0xFF333333);
+        row.addView(label, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(chip(ok ? "已就绪" : "未完成", ok));
+        return row;
+    }
+
+    /** 通过 AxManager 插件申请设备所有者；成功后立即接管卸载封锁（原设备管理员能力）。 */
+    private void requestDeviceOwnerFromGuide() {
+        if (DhizukuGuard.isSelfDeviceOwner(this)) {
+            Toast.makeText(this, "疾风已经是设备所有者", Toast.LENGTH_SHORT).show();
+            refresh();
+            return;
+        }
+        if (!AxeronBridge.isPluginActive(this)) {
+            Toast.makeText(this, "请先在主界面开启扩展模式并装好 AxManager 插件",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        Toast.makeText(this, "正在通过插件申请设备所有者…", Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final String result = AxeronBridge.requestDeviceOwner(SetupGuideActivity.this);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        boolean claimed = result.startsWith("OK");
+                        boolean ok = claimed && DhizukuGuard.isSelfDeviceOwner(SetupGuideActivity.this);
+                        if (ok) {
+                            ShieldAdminReceiver.setUninstallBlocked(SetupGuideActivity.this, true);
+                        }
+                        boolean blocked = ShieldAdminReceiver.isUninstallBlocked(SetupGuideActivity.this);
+                        new android.app.AlertDialog.Builder(SetupGuideActivity.this)
+                                .setTitle(ok
+                                        ? (blocked ? "设备所有者已激活，卸载已封锁"
+                                        : "设备所有者已激活，防卸载未生效")
+                                        : "申请失败")
+                                .setMessage(ok
+                                        ? "疾风现在是设备所有者（已通过系统确认）。\n\n"
+                                        + (blocked
+                                        ? "pm uninstall / pm disable-user / dpm remove-active-admin 均会被系统拒绝。"
+                                        : "当前 ROM 拒绝 setUninstallBlocked，卸载前仍需手动停用管理员。")
+                                        + "\n\n冻结、隐藏、断权、强删会自动走内置设备所有者通道。"
+                                        : (claimed
+                                        ? "插件返回成功，但系统未确认疾风是设备所有者。\n"
+                                        + "请检查是否已有其他设备所有者，或设备是否登录了账号。"
+                                        : result + "\n\n"
+                                        + "请确认扩展模式已开启、AxManager 插件已安装并运行。"))
+                                .setPositiveButton("好", null)
+                                .show();
+                        refresh();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private int dp(int v) {
+        return (int) (getResources().getDisplayMetrics().density * v + 0.5f);
+    }
+
+    private TextView text(String value, float size, int color) {
+        TextView t = new TextView(this);
+        t.setText(value);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        return t;
+    }
+
+    private TextView chip(String value, boolean ok) {
+        TextView t = text(value, 11, ok ? 0xFF2E7D32 : 0xFFC62828);
+        t.setBackgroundResource(ok ? R.drawable.bg_guide_chip_ok : R.drawable.bg_guide_chip_warn);
+        t.setPadding(dp(9), dp(4), dp(9), dp(4));
+        return t;
+    }
+
+    private View stepCard(String index, String title, String desc, boolean done,
+                          String actionLabel, View.OnClickListener action) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_guide_card);
+        card.setPadding(dp(18), dp(18), dp(18), dp(18));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        clp.topMargin = dp(12);
+        card.setLayoutParams(clp);
+
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        TextView idx = text(index, 12, 0xFFC62828);
+        idx.setTypeface(null, Typeface.BOLD);
+        idx.setGravity(android.view.Gravity.CENTER);
+        idx.setBackgroundResource(R.drawable.bg_guide_index);
+        head.addView(idx, new LinearLayout.LayoutParams(dp(34), dp(34)));
+
+        TextView name = text(title, 17, 0xFF111111);
+        name.setTypeface(null, Typeface.BOLD);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        nlp.leftMargin = dp(12);
+        head.addView(name, nlp);
+        head.addView(chip(done ? "已完成" : "待配置", done));
+        card.addView(head);
+
+        TextView body = text(desc, 13, 0xFF7A7A7A);
+        body.setLineSpacing(dp(4), 1f);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        dlp.topMargin = dp(10);
+        card.addView(body, dlp);
+
+        if (actionLabel != null && action != null) {
+            Button btn = new Button(this);
+            btn.setText(actionLabel);
+            btn.setAllCaps(false);
+            btn.setTextSize(14);
+            btn.setTypeface(null, Typeface.BOLD);
+            btn.setTextColor(0xFFC62828);
+            btn.setBackgroundResource(R.drawable.bg_guide_secondary);
+            btn.setMinHeight(0);
+            btn.setMinimumHeight(0);
+            btn.setStateListAnimator(null);
+            btn.setOnClickListener(action);
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(46));
+            blp.topMargin = dp(14);
+            card.addView(btn, blp);
+        }
+        return card;
+    }
+
+    private void addTextAction(View card, String label, View.OnClickListener listener) {
+        if (!(card instanceof LinearLayout)) return;
+        TextView action = text(label, 13, 0xFFD32F2F);
+        action.setTypeface(null, Typeface.BOLD);
+        action.setPadding(0, dp(12), 0, 0);
+        action.setOnClickListener(listener);
+        ((LinearLayout) card).addView(action);
+    }
+
+    private View a11yStepCard(boolean a11y, boolean overlay, boolean battery) {
+        boolean done = a11y && overlay && battery;
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_guide_card);
+        card.setPadding(dp(18), dp(18), dp(18), dp(8));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        clp.topMargin = dp(12);
+        card.setLayoutParams(clp);
+
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        TextView idx = text("02", 12, 0xFFC62828);
+        idx.setTypeface(null, Typeface.BOLD);
+        idx.setGravity(android.view.Gravity.CENTER);
+        idx.setBackgroundResource(R.drawable.bg_guide_index);
+        head.addView(idx, new LinearLayout.LayoutParams(dp(34), dp(34)));
+        TextView name = text("无障碍与后台", 17, 0xFF111111);
+        name.setTypeface(null, Typeface.BOLD);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        nlp.leftMargin = dp(12);
+        head.addView(name, nlp);
+        head.addView(chip(done ? "已完成" : "待配置", done));
+        card.addView(head);
+
+        TextView body = text("无障碍用于识别锁机界面；悬浮窗用于紧急介入；电池白名单让服务不被系统冻结。",
+                13, 0xFF7A7A7A);
+        body.setLineSpacing(dp(4), 1f);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        dlp.topMargin = dp(10);
+        card.addView(body, dlp);
+
+        card.addView(subRow("无障碍服务", a11y, "去开启", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(
+                            android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(SetupGuideActivity.this,
+                            "无法打开无障碍设置", Toast.LENGTH_SHORT).show();
+                }
+            }
+        }));
+        card.addView(subRow("悬浮窗权限", overlay, "去授权", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(
+                            android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + getPackageName())));
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(SetupGuideActivity.this,
+                            "无法打开悬浮窗设置", Toast.LENGTH_SHORT).show();
+                }
+            }
+        }));
+        card.addView(subRow("忽略电池优化", battery, "去设置", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(
+                            android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                            Uri.parse("package:" + getPackageName())));
+                } catch (ActivityNotFoundException e) {
+                    try {
+                        startActivity(new Intent(
+                                android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                    } catch (ActivityNotFoundException e2) {
+                        Toast.makeText(SetupGuideActivity.this,
+                                "无法打开电池优化设置", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            }
+        }));
+        return card;
+    }
+
+    private View subRow(String name, boolean ok, String actionText, View.OnClickListener listener) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(10), 0, dp(4));
+
+        TextView label = text(name, 14, 0xFF333333);
+        row.addView(label, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(chip(ok ? "已开启" : "未开启", ok));
+        if (!ok) {
+            TextView action = text(actionText, 13, 0xFFD32F2F);
+            action.setTypeface(null, Typeface.BOLD);
+            action.setPadding(dp(12), 0, 0, 0);
+            action.setOnClickListener(listener);
+            row.addView(action);
+        }
+        return row;
+    }
+
+    /** 检测到名单中的同类安全软件时显示；未检测到则整块隐藏。 */
+    private View similarAppsCard() {
+        java.util.List<SimilarApps.App> apps = SimilarApps.findInstalled(this);
+        if (apps.isEmpty()) return null;
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_guide_card);
+        card.setPadding(dp(18), dp(18), dp(18), dp(10));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        clp.topMargin = dp(12);
+        card.setLayoutParams(clp);
+
+        TextView title = text("检测到同类安全软件", 15, 0xFFC62828);
+        title.setTypeface(null, Typeface.BOLD);
+        card.addView(title);
+
+        TextView body = text("同时运行多个安全软件会互相拦截、争夺无障碍与设备管理员，"
+                + "可能导致疾风防护失效。请卸载以下应用后再继续。", 13, 0xFF7A7A7A);
+        body.setLineSpacing(dp(4), 1f);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = dp(8);
+        card.addView(body, blp);
+
+        for (final SimilarApps.App app : apps) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            row.setPadding(0, dp(12), 0, dp(4));
+
+            LinearLayout names = new LinearLayout(this);
+            names.setOrientation(LinearLayout.VERTICAL);
+            TextView label = text(app.label, 14, 0xFF333333);
+            label.setTypeface(null, Typeface.BOLD);
+            names.addView(label);
+            TextView pkg = text(app.pkg, 11, 0xFF9A9A9A);
+            names.addView(pkg);
+            row.addView(names, new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView remove = text("卸载", 13, 0xFFD32F2F);
+            remove.setTypeface(null, Typeface.BOLD);
+            remove.setPadding(dp(12), dp(6), dp(2), dp(6));
+            remove.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    uninstallPackage(app.pkg);
+                }
+            });
+            row.addView(remove);
+            card.addView(row);
+        }
+        return card;
+    }
+
+    private void uninstallPackage(String pkg) {
+        try {
+            startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg)));
+        } catch (Throwable e) {
+            try {
+                startActivity(new Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + pkg)));
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private View hyperOsCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_guide_card);
+        card.setPadding(dp(18), dp(18), dp(18), dp(18));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        clp.topMargin = dp(12);
+        card.setLayoutParams(clp);
+
+        TextView title = text("澎湃 OS 用户请注意", 15, 0xFFC62828);
+        title.setTypeface(null, Typeface.BOLD);
+        card.addView(title);
+
+        TextView body = text("系统可能为了省电关闭无障碍服务。请允许疾风自启动、"
+                + "把电池策略设为「无限制」，并在最近任务里锁定疾风。", 13, 0xFF7A7A7A);
+        body.setLineSpacing(dp(4), 1f);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = dp(8);
+        card.addView(body, blp);
+
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        alp.topMargin = dp(12);
+        TextView auto = text("自启动管理", 13, 0xFFC62828);
+        auto.setTypeface(null, Typeface.BOLD);
+        auto.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openAutoStart();
+            }
+        });
+        actions.addView(auto);
+        TextView details = text("应用详情", 13, 0xFFC62828);
+        details.setTypeface(null, Typeface.BOLD);
+        details.setPadding(dp(18), 0, 0, 0);
+        details.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openAppDetails();
+            }
+        });
+        actions.addView(details);
+        card.addView(actions, alp);
+        return card;
+    }
+
+    private void requestPair() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(
+                Manifest.permission.POST_NOTIFICATIONS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQ_NOTIFICATION);
+            return;
+        }
+        StellarWirelessSetup.showPairDialog(this);
+    }
+
+    private void copyAdbCommand() {
+        String starter = getApplicationInfo().nativeLibraryDir + "/libstellar.so";
+        String cmd = "adb shell " + starter + " --apk=" + getApplicationInfo().sourceDir;
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                    getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(android.content.ClipData.newPlainText(
+                        "内置 Stellar starter", cmd));
+            }
+            Toast.makeText(this, "已复制，连接 ADB 执行一次即可：\n" + cmd,
+                    Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, cmd, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void openAutoStart() {
+        try {
+            Intent i = new Intent();
+            i.setComponent(new android.content.ComponentName("com.miui.securitycenter",
+                    "com.miui.permcenter.autostart.AutoStartManagementActivity"));
+            startActivity(i);
+        } catch (Throwable e) {
+            openAppDetails();
+        }
+    }
+
+    private void openAppDetails() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Throwable ignored) {
+        }
     }
 
     /** 拉起 Dhizuku 应用内的授权申请页，在 Dhizuku 里给疾风授权；结果回来刷新状态行。 */
@@ -535,8 +822,8 @@ public class SetupGuideActivity extends Activity {
         // 从授权页/下载页返回时重建状态行：简单起见直接重绘。
         // 任何构建异常都降级成提示页，避免用户看到一片白屏。
         try {
-            setContentView(buildUi());
-        } catch (Throwable t) {
+            setContentView(buildGuideUi());
+            } catch (Throwable t) {
             Prefs.addLog(this, "权限页刷新异常：" + t);
             ScrollView s = new ScrollView(this);
             TextView tv = new TextView(this);

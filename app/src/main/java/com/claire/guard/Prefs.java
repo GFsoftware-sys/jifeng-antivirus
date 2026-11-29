@@ -358,6 +358,28 @@ public class Prefs {
         return true;
     }
 
+    // ---------- 引导与默认白名单 ----------
+
+    private static final String KEY_GUIDE_SHOWN = "guide_shown";
+    private static final String KEY_DEFAULT_WHITELIST = "default_whitelist_applied";
+
+    /** 引导页只在第一次启动时弹一次。 */
+    public static boolean isGuideShown(Context c) {
+        return sp(c).getBoolean(KEY_GUIDE_SHOWN, false);
+    }
+
+    public static void markGuideShown(Context c) {
+        sp(c).edit().putBoolean(KEY_GUIDE_SHOWN, true).apply();
+    }
+
+    public static boolean isDefaultWhitelistApplied(Context c) {
+        return sp(c).getBoolean(KEY_DEFAULT_WHITELIST, false);
+    }
+
+    public static void markDefaultWhitelistApplied(Context c) {
+        sp(c).edit().putBoolean(KEY_DEFAULT_WHITELIST, true).apply();
+    }
+
     // ---------- 黑名单 ----------
 
     /** 是否在黑名单内。拉黑 = 用户确认威胁：无视评分，两模式都自动拦截。白名单优先于黑名单。 */
