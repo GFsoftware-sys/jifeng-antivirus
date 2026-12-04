@@ -161,6 +161,7 @@ public class MainActivity extends Activity {
             syncing = false;
         }
         WallpaperGuard.ensureBaseline(this);
+        IntegrityCheck.checkAfterGuide(this);
         refresh();
     }
 

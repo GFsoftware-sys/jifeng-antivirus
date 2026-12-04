@@ -1,0 +1,15 @@
+{
+  "latest": "1.1",
+  "versions": [
+    {
+      "version": "1.1",
+      "sha256": "3269771C0093E81A0630D3945BDC5C030A544435A66AEF7C4C3117CFBDAAD6A6",
+      "date": "2026-12-04"
+    },
+    {
+      "version": "1.0",
+      "sha256": "7C0B39A0717749725ABE5B8C5A03371D42F4D9BC418B37BAAEE26A632E9CB183",
+      "date": "2026-12-04"
+    }
+  ]
+}

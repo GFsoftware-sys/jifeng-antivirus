@@ -362,6 +362,7 @@ public class Prefs {
 
     private static final String KEY_GUIDE_SHOWN = "guide_shown";
     private static final String KEY_DEFAULT_WHITELIST = "default_whitelist_applied";
+    private static final String KEY_INTEGRITY_CHECKED = "integrity_checked";
 
     /** 引导页只在第一次启动时弹一次。 */
     public static boolean isGuideShown(Context c) {
@@ -370,6 +371,15 @@ public class Prefs {
 
     public static void markGuideShown(Context c) {
         sp(c).edit().putBoolean(KEY_GUIDE_SHOWN, true).apply();
+    }
+
+    /** 首次引导完成后的安装包自校验只执行一次。 */
+    public static boolean isIntegrityChecked(Context c) {
+        return sp(c).getBoolean(KEY_INTEGRITY_CHECKED, false);
+    }
+
+    public static void markIntegrityChecked(Context c) {
+        sp(c).edit().putBoolean(KEY_INTEGRITY_CHECKED, true).apply();
     }
 
     public static boolean isDefaultWhitelistApplied(Context c) {

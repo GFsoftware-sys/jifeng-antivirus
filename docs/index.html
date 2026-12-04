@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
+<script>
+(function(){try{var t=localStorage.getItem('jifeng-theme');document.documentElement.dataset.theme=(t==='dark'?'dark':'light');}catch(e){document.documentElement.dataset.theme='light';}})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>疾风反病毒 · 免 Root 的本地反病毒与反锁机工具</title>
@@ -249,6 +252,59 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;position:relative;z-
   display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;
   font-family:var(--mono);font-size:10.5px;color:rgba(255,255,255,.3);letter-spacing:.04em}
 
+/* 亮色主题（默认） */
+html[data-theme="light"]{
+  --bg:#F6F6F8; --bg2:#FFFFFF; --ink:#111114;
+  --muted:rgba(17,17,20,.58);
+  --line:rgba(17,17,20,.12);
+  --panel:rgba(17,17,20,.035);
+}
+html[data-theme="light"] #grid{
+  background-image:linear-gradient(rgba(17,17,20,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(17,17,20,.05) 1px,transparent 1px)}
+html[data-theme="light"] #nav.scrolled{background:rgba(246,246,248,.86)}
+html[data-theme="light"] .brand .nm{color:rgba(17,17,20,.8)}
+html[data-theme="light"] .navlinks a:hover{color:#000}
+html[data-theme="light"] .btn.ghost{background:rgba(17,17,20,.02);color:var(--ink)}
+html[data-theme="light"] .btn.ghost:hover{background:rgba(17,17,20,.06);border-color:rgba(17,17,20,.3)}
+html[data-theme="light"] .hero-meta{color:rgba(17,17,20,.45)}
+html[data-theme="light"] .hero-side .mini{background:rgba(17,17,20,.02);color:rgba(17,17,20,.45)}
+html[data-theme="light"] .hero-side .mini b{color:rgba(17,17,20,.85)}
+html[data-theme="light"] .fcard:hover,html[data-theme="light"] .cstep:hover{background:rgba(17,17,20,.05)}
+html[data-theme="light"] .fcard .no{color:rgba(17,17,20,.25)}
+html[data-theme="light"] .cstep code{color:rgba(17,17,20,.6)}
+html[data-theme="light"] .cstep .note,html[data-theme="light"] .chain-foot{color:rgba(17,17,20,.45)}
+html[data-theme="light"] .chip{color:rgba(17,17,20,.7);background:rgba(17,17,20,.025)}
+html[data-theme="light"] .chip:hover{color:#000}
+html[data-theme="light"] .ext-list .row b{color:rgba(17,17,20,.88)}
+html[data-theme="light"] .dl-card{border-color:rgba(17,17,20,.14);
+  background:linear-gradient(135deg,rgba(230,0,18,.08),rgba(17,17,20,.02) 42%,rgba(17,17,20,.015));
+  box-shadow:0 40px 120px rgba(17,17,20,.12)}
+html[data-theme="light"] .dl-meta,html[data-theme="light"] details.hash{color:rgba(17,17,20,.45)}
+html[data-theme="light"] details.hash code{background:rgba(17,17,20,.04);color:rgba(17,17,20,.65)}
+html[data-theme="light"] .qq-card{background:rgba(17,17,20,.025)}
+html[data-theme="light"] .qq-card .k{color:rgba(17,17,20,.45)}
+html[data-theme="light"] .qq-card .v{color:#111}
+html[data-theme="light"] .qq-card button{color:rgba(17,17,20,.7)}
+html[data-theme="light"] .qq-card button:hover{color:#000}
+html[data-theme="light"] .faq-item summary{color:rgba(17,17,20,.86)}
+html[data-theme="light"] .foot-brand p,html[data-theme="light"] .foot-col h4{color:rgba(17,17,20,.38)}
+html[data-theme="light"] .foot-col a{color:rgba(17,17,20,.62)}
+html[data-theme="light"] .foot-col a:hover{color:#000}
+html[data-theme="light"] .foot-bottom{color:rgba(17,17,20,.35);border-top-color:rgba(17,17,20,.08)}
+html[data-theme="light"] .hero .watermark{-webkit-text-stroke-color:rgba(230,0,18,.08)}
+html[data-theme="light"] .term{background:#0B0C0E;border-color:rgba(17,17,20,.2)}
+.theme-toggle{font-family:var(--mono);letter-spacing:.04em}
+.versions{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.versions-head{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted)}
+.versions-head a{color:var(--hi);text-decoration:none}
+.versions table{width:100%;border-collapse:collapse;margin-top:10px;font-family:var(--mono);font-size:10.5px}
+.versions th,.versions td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.versions th{color:var(--muted);font-weight:500;letter-spacing:.06em}
+.versions td code{color:var(--muted);word-break:break-all;line-height:1.7}
+.versions-note{margin-top:12px;font-size:11.5px;line-height:1.85;color:var(--muted)}
+
 /* Toast */
 #toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);z-index:200;
   padding:10px 18px;border:1px solid rgba(255,45,63,.5);border-radius:6px;
@@ -306,6 +362,7 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;position:relative;z-
     <a href="#faq">常见问题</a>
   </nav>
   <div class="nav-cta">
+    <button type="button" class="btn ghost sm theme-toggle" id="themeToggle" aria-label="切换主题">☾ 暗色</button>
     <a class="btn ghost sm" href="https://github.com/GFsoftware-sys/jifeng-antivirus" target="_blank" rel="noopener">GitHub</a>
     <a class="btn primary sm" href="#download">下载</a>
   </div>
@@ -328,8 +385,8 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;position:relative;z-
           靠内置特权栈、设备所有者与 Shizuku 通道，把冻结、断权、强删做完。
         </p>
         <div class="hero-cta">
-          <a class="btn primary" href="https://github.com/GFsoftware-sys/jifeng-antivirus/releases/latest/download/jifeng-antivirus-1.0-arm64.apk">
-            下载 APK <span class="arr">v1.0</span>
+          <a class="btn primary" href="https://github.com/GFsoftware-sys/jifeng-antivirus/releases/latest/download/jifeng-antivirus-1.1-arm64.apk">
+            下载 APK <span class="arr">v1.1</span>
           </a>
           <a class="btn ghost" href="https://github.com/GFsoftware-sys/jifeng-antivirus" target="_blank" rel="noopener">
             GitHub 源码 <span class="arr">→</span>
@@ -359,7 +416,7 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;position:relative;z-
         </div>
         <div class="mini">
           <span>com.claire.guard</span>
-          <span><b>v1.0</b> · arm64</span>
+          <span><b>v1.1</b> · arm64</span>
           <span>LOCAL ONLY</span>
         </div>
       </div>
@@ -500,11 +557,11 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;position:relative;z-
       <div class="dl-card reveal">
         <div class="dl-grid">
           <div>
-            <span class="badge"><i></i>V1.0 · STABLE</span>
+            <span class="badge"><i></i>V1.1 · STABLE</span>
             <h2>下载疾风反病毒</h2>
             <p>单文件 APK，无需 Root。安装前请在系统中允许「安装未知应用」；首次启动会引导授予通知、悬浮窗与无障碍权限。</p>
             <div class="dl-btns">
-              <a class="btn primary" href="https://github.com/GFsoftware-sys/jifeng-antivirus/releases/latest/download/jifeng-antivirus-1.0-arm64.apk">
+              <a class="btn primary" href="https://github.com/GFsoftware-sys/jifeng-antivirus/releases/latest/download/jifeng-antivirus-1.1-arm64.apk">
                 下载 APK <span class="arr">↓</span>
               </a>
               <a class="btn ghost" href="https://github.com/GFsoftware-sys/jifeng-antivirus/releases" target="_blank" rel="noopener">全部版本</a>
@@ -517,8 +574,27 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;position:relative;z-
             </div>
             <details class="hash">
               <summary>校验 SHA-256</summary>
-              <code>7C0B39A0717749725ABE5B8C5A03371D42F4D9BC418B37BAAEE26A632E9CB183</code>
+              <code>3269771C0093E81A0630D3945BDC5C030A544435A66AEF7C4C3117CFBDAAD6A6</code>
             </details>
+            <div class="versions">
+              <div class="versions-head"><span>版本与 SHA-256</span><a href="versions.json" target="_blank" rel="noopener">versions.json</a></div>
+              <table>
+                <thead><tr><th>版本</th><th>SHA-256</th><th>日期</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>v1.1</td>
+                    <td><code>3269771C0093E81A0630D3945BDC5C030A544435A66AEF7C4C3117CFBDAAD6A6</code></td>
+                    <td>2026-12-04</td>
+                  </tr>
+                  <tr>
+                    <td>v1.0</td>
+                    <td><code>7C0B39A0717749725ABE5B8C5A03371D42F4D9BC418B37BAAEE26A632E9CB183</code></td>
+                    <td>2026-12-04</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="versions-note">疾风反病毒完全开源、永久免费。若你是付费购买，请立即联系商家退款并向平台举报。</p>
+            </div>
           </div>
           <div class="steps">
             <div class="step"><span class="n">1</span><div><b>安装 APK</b><p>下载后允许未知来源安装，覆盖安装前请先关闭旧版防卸载保护。</p></div></div>
@@ -558,6 +634,10 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;position:relative;z-
         <details class="faq-item">
           <summary>为什么可能被其他安全软件报毒？<span class="pm">+</span></summary>
           <div class="a">疾风会申请无障碍、设备管理员、悬浮窗等高权限，容易被其他引擎按高危行为误判。请核对下载来源与 SHA-256，或直接从源码自行构建。</div>
+        </details>
+        <details class="faq-item">
+          <summary>为什么提示安装包可能被篡改？<span class="pm">+</span></summary>
+          <div class="a">疾风会在首次引导完成后校验自身 APK 的 SHA-256。若不在官方版本列表中，说明安装包可能被二次打包或篡改。请从官网或 GitHub 重新下载；如果你是付费购买，请立即联系商家退款并向平台举报——本软件完全开源、永久免费。</div>
         </details>
         <details class="faq-item">
           <summary>怎么卸载疾风？<span class="pm">+</span></summary>
@@ -660,6 +740,27 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;position:relative;z-
   var b2 = document.getElementById('copyQQFoot');
   if (b1) b1.addEventListener('click', copyQQ);
   if (b2) b2.addEventListener('click', copyQQ);
+
+  // 亮色模式：默认开启，可切换并记住选择
+  var themeBtn = document.getElementById('themeToggle');
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  function syncTheme(){
+    var t = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    if (themeBtn) {
+      themeBtn.textContent = t === 'light' ? '☾ 暗色' : '☀ 亮色';
+      themeBtn.setAttribute('aria-label', t === 'light' ? '切换到暗色模式' : '切换到亮色模式');
+    }
+    if (themeMeta) themeMeta.setAttribute('content', t === 'light' ? '#F6F6F8' : '#050506');
+  }
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function(){
+      var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('jifeng-theme', next); } catch (e) {}
+      syncTheme();
+    });
+  }
+  syncTheme();
 })();
 </script>
 </body>
