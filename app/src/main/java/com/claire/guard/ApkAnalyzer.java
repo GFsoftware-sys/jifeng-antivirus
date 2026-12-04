@@ -51,6 +51,10 @@ public final class ApkAnalyzer {
         public int luaAssets;
         public int score;
         public String verdict = "";
+        /** 独立混淆韧性评分：不参与上面的 score 计算，由上层融合逻辑决定是否加权。 */
+        public int obfuscationScore;
+        public String obfuscationVerdict = "";
+        public final List<ObfuscationDetector.Indicator> obfuscationIndicators = new ArrayList<>();
         public final List<String> permissions = new ArrayList<>();
         public final List<String> components = new ArrayList<>();
         public final List<String> hits = new ArrayList<>();
@@ -76,6 +80,12 @@ public final class ApkAnalyzer {
                     .append("  ·  Lua 资产：").append(luaAssets).append('\n');
 
             sb.append("\n【风险评分】").append(score).append(" — ").append(verdict).append('\n');
+            sb.append("\n【混淆韧性评分】").append(obfuscationScore).append("/100 — ")
+                    .append(obfuscationVerdict).append('\n');
+            for (ObfuscationDetector.Indicator i : obfuscationIndicators) {
+                sb.append("· [").append(i.name).append(" +").append(i.weight).append("] ")
+                        .append(i.evidence).append('\n');
+            }
             if (!components.isEmpty()) {
                 sb.append("\n【敏感组件】\n");
                 for (String s : components) sb.append("· ").append(s).append('\n');
@@ -132,6 +142,11 @@ public final class ApkAnalyzer {
             scanManifest(c, pi, apk, r);
             scanDex(apk, r);
             scanZipEntries(apk, r);
+            // 独立维度：混淆韧性。只填充独立字段，不修改 score / verdict。
+            ObfuscationDetector.Result ob = ObfuscationDetector.analyze(apk, pi);
+            r.obfuscationScore = ob.score;
+            r.obfuscationVerdict = ob.verdict;
+            r.obfuscationIndicators.addAll(ob.indicators);
             score(r);
         } catch (Exception e) {
             r.verdict = "解析失败：" + e.getMessage();

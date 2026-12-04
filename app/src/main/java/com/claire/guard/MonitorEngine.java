@@ -717,6 +717,22 @@ public final class MonitorEngine {
             return 0;
         }
         String mode = Prefs.getDisposalMode(c);
+        // 处置前通道预检：在任何卸载/冻结/强停之前，先确认目标属性与可用通道。
+        PreflightCheck.PreflightResult preflight = PreflightCheck.check(c, pkg);
+        Prefs.addLog(c, "处置预检「" + label + "」：" + preflight.describe()
+                + "；推荐路径：" + preflight.recommendedPath());
+        if (preflight instanceof PreflightCheck.TargetIsDeviceAdminComponent
+                && preflight.deviceOwnerAvailable) {
+            PreflightCheck.TargetIsDeviceAdminComponent admin =
+                    (PreflightCheck.TargetIsDeviceAdminComponent) preflight;
+            boolean removed = PreflightCheck.removeActiveAdmin(c, admin.adminComponent);
+            Prefs.addLog(c, removed
+                    ? "预检：已移除目标设备管理员 " + admin.adminComponent
+                    : "预检：移除目标设备管理员失败，将继续尝试其他通道");
+        }
+        if (!preflight.canProceed()) {
+            Prefs.addLog(c, "预检：Device Owner / Shizuku / XManager 均不可用，将仅结束进程");
+        }
         // 扩展模式：插件（ADB shell 权限）可用时并行下发一次特权封堵，
         // 挂起/强停/权限拦腰由 shell 侧完成，即使本进程随后被杀也生效
         AxeronBridge.enhanceCut(c, pkg);
