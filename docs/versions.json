@@ -1,9 +1,9 @@
 {
-  "latest": "1.2",
+  "latest": "1.2-1622",
   "versions": [
     {
-      "version": "1.2",
-      "sha256": "3483D492E0A654A921A61DFEF1AF6C3452B8640F750FDCEF38214C86D11D63A0",
+      "version": "1.2-1622",
+      "sha256": "2754DF36BC1A9414059A16760A0131C0C86F33FCA84C08E73091A4278D96117D",
       "date": "2026-12-13"
     },
     {
