@@ -1,10 +1,10 @@
 {
-  "latest": "1.0",
+  "latest": "1.2",
   "versions": [
     {
-      "version": "1.0",
-      "sha256": "7C0B39A0717749725ABE5B8C5A03371D42F4D9BC418B37BAAEE26A632E9CB183",
-      "date": "2026-12-04"
+      "version": "1.2",
+      "sha256": "3483D492E0A654A921A61DFEF1AF6C3452B8640F750FDCEF38214C86D11D63A0",
+      "date": "2026-12-13"
     }
   ]
 }

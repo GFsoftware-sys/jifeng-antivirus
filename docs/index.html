@@ -385,8 +385,8 @@ html[data-theme="light"] .term{background:#0B0C0E;border-color:rgba(17,17,20,.2)
           靠内置特权栈、设备所有者与 Shizuku 通道，把冻结、断权、强删做完。
         </p>
         <div class="hero-cta">
-          <a class="btn primary" href="https://github.com/GFsoftware-sys/jifeng-antivirus/releases/latest/download/jifeng-antivirus-1.1-arm64.apk">
-            下载 APK <span class="arr">v1.1</span>
+          <a class="btn primary" href="downloads/jifeng-antivirus-1.2-arm64.apk">
+            下载 APK <span class="arr">v1.2</span>
           </a>
           <a class="btn ghost" href="https://github.com/GFsoftware-sys/jifeng-antivirus" target="_blank" rel="noopener">
             GitHub 源码 <span class="arr">→</span>
@@ -518,7 +518,7 @@ html[data-theme="light"] .term{background:#0B0C0E;border-color:rgba(17,17,20,.2)
       <div class="reveal">
         <div class="eyebrow">03 / EXTENSION MODE</div>
         <h2>主程序被杀，<br>插件继续执行</h2>
-        <p class="lead">基础模式只在本机执行；扩展模式把处置同步给 AxManager 插件，持久压制、开机恢复、进程保活与无障碍守护一并接管。</p>
+        <p class="lead">基础模式只在本机执行；扩展模式把处置交给 AxManager 的 shell 特权插件：主程序被杀也继续强停、冻结、卸载，处置后自动清扫病毒及关联包的残留进程，优化连坐一并处置病毒安装的所有应用，插件掉线自动重载。</p>
       </div>
       <div class="ext-grid">
         <div class="term reveal">
@@ -532,19 +532,19 @@ html[data-theme="light"] .term{background:#0B0C0E;border-color:rgba(17,17,20,.2)
         </div>
         <div class="reveal">
           <div class="ext-list">
-            <div class="row"><i>01</i><div><b>持久压制</b>：处置同步为 disable-user / suspend，重启后仍然生效。</div></div>
-            <div class="row"><i>02</i><div><b>高级打断</b>：按自启次数封堵疾风判定的可疑应用，默认开启。</div></div>
-            <div class="row"><i>03</i><div><b>10 次处置升级</b>：同一应用被拦截后仍自启 10 次，插件冻结 + 循环强停，主程序强制卸载。</div></div>
-            <div class="row"><i>04</i><div><b>保活与恢复</b>：主进程保活、无障碍守护、开机恢复被禁用的系统核心应用。</div></div>
+            <div class="row"><i>01</i><div><b>残留进程清扫</b>：处置完成后自动清扫病毒及其安装的关联包的所有残留进程，内置特权通道优先。</div></div>
+            <div class="row"><i>02</i><div><b>优化连坐</b>：按安装来源找出病毒安装的全部关联应用一并处置，默认开启。</div></div>
+            <div class="row"><i>03</i><div><b>不掉线</b>：心跳丢失自动重载插件，开机恢复被禁用的系统核心应用。</div></div>
+            <div class="row"><i>04</i><div><b>10 次处置升级</b>：同一应用被拦截后仍自启 10 次，插件冻结 + 循环强停，主程序强制卸载。</div></div>
           </div>
           <div class="chips">
+            <span class="chip hot">残留进程清扫</span>
+            <span class="chip hot">优化连坐 · 默认开</span>
+            <span class="chip">插件自动重载</span>
             <span class="chip">持久压制</span>
             <span class="chip">开机恢复</span>
-            <span class="chip">进程保活</span>
             <span class="chip">无障碍守护</span>
-            <span class="chip">系统应用恢复</span>
-            <span class="chip hot">高级打断 · 默认开</span>
-            <span class="chip hot">10 次处置升级</span>
+            <span class="chip">10 次处置升级</span>
           </div>
         </div>
       </div>
@@ -557,30 +557,35 @@ html[data-theme="light"] .term{background:#0B0C0E;border-color:rgba(17,17,20,.2)
       <div class="dl-card reveal">
         <div class="dl-grid">
           <div>
-            <span class="badge"><i></i>V1.1 · STABLE</span>
+            <span class="badge"><i></i>V1.2 · STABLE</span>
             <h2>下载疾风反病毒</h2>
             <p>单文件 APK，无需 Root。安装前请在系统中允许「安装未知应用」；首次启动会引导授予通知、悬浮窗与无障碍权限。</p>
             <div class="dl-btns">
-              <a class="btn primary" href="https://github.com/GFsoftware-sys/jifeng-antivirus/releases/latest/download/jifeng-antivirus-1.1-arm64.apk">
+              <a class="btn primary" href="downloads/jifeng-antivirus-1.2-arm64.apk">
                 下载 APK <span class="arr">↓</span>
               </a>
               <a class="btn ghost" href="https://github.com/GFsoftware-sys/jifeng-antivirus/releases" target="_blank" rel="noopener">全部版本</a>
             </div>
             <div class="dl-meta">
-              <span>12.9 MB</span>
+              <span>13.0 MB</span>
               <span>Android 8.0+</span>
               <span>arm64-v8a</span>
               <span>debug 签名 · 测试版</span>
             </div>
             <details class="hash">
               <summary>校验 SHA-256</summary>
-              <code>3269771C0093E81A0630D3945BDC5C030A544435A66AEF7C4C3117CFBDAAD6A6</code>
+              <code>3483D492E0A654A921A61DFEF1AF6C3452B8640F750FDCEF38214C86D11D63A0</code>
             </details>
             <div class="versions">
               <div class="versions-head"><span>版本与 SHA-256</span><a href="versions.json" target="_blank" rel="noopener">versions.json</a></div>
               <table>
                 <thead><tr><th>版本</th><th>SHA-256</th><th>日期</th></tr></thead>
                 <tbody>
+                  <tr>
+                    <td>v1.2</td>
+                    <td><code>3483D492E0A654A921A61DFEF1AF6C3452B8640F750FDCEF38214C86D11D63A0</code></td>
+                    <td>2026-12-13</td>
+                  </tr>
                   <tr>
                     <td>v1.1</td>
                     <td><code>3269771C0093E81A0630D3945BDC5C030A544435A66AEF7C4C3117CFBDAAD6A6</code></td>
@@ -601,6 +606,7 @@ html[data-theme="light"] .term{background:#0B0C0E;border-color:rgba(17,17,20,.2)
             <div class="step"><span class="n">2</span><div><b>授予权限</b><p>打开应用，按引导授予通知、悬浮窗与无障碍服务权限。</p></div></div>
             <div class="step"><span class="n">3</span><div><b>激活处置通道</b><p>可选：激活设备所有者或连接 Shizuku，用于系统级冻结与强删。</p></div></div>
             <div class="step"><span class="n">4</span><div><b>开启扩展模式</b><p>需要持久压制时，开启扩展模式并在 AxManager 中导入插件。</p></div></div>
+            <div class="step"><span class="n">5</span><div><b>可选：二改版 AxManager</b><p>扩展模式依赖二改版 AxManager（gfs.axeron.lunak）。安装后在电脑执行激活命令，命令可在 App 内「激活 → 查看命令」复制：<code>adb shell &lt;安装目录&gt;/lib/arm64/libaxeron.so</code>。<a href="downloads/AxManagerLunak-3.0.0.r0.apk">下载 AxManagerLunak</a></p></div></div>
             <div class="qq-card">
               <div>
                 <div class="k">QQ 交流群</div>
