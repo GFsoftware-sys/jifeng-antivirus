@@ -1,10 +1,42 @@
 {
-  "latest": "1.2-1622",
-  "versions": [
+  "schema": 2,
+  "product": "疾风反病毒",
+  "package": "com.claire.guard",
+  "officialHosts": [
+    "jifeng-av.cc.cd",
+    "gfsoftware-sys.github.io"
+  ],
+  "trustedCertSha256": [
+    "71bd1ba491d6d3d0857503674b72bdced66e62f29849cf637b2ddc52440c167d"
+  ],
+  "latest": "1.3",
+  "builds": [
+    {
+      "version": "1.3",
+      "channel": "stable",
+      "date": "2026-12-19",
+      "abi": "arm64-v8a",
+      "minSdk": 26,
+      "size": 13597969,
+      "sha256": "36A1A6AFFB61F084860F89BC18A94AE317824B5A8C1BA0E12152D25E5C0BE1B4",
+      "certSha256": "71bd1ba491d6d3d0857503674b72bdced66e62f29849cf637b2ddc52440c167d",
+      "signing": "release",
+      "file": "downloads/jifeng-antivirus-1.3-arm64.apk",
+      "notes": "正式签名 · 含悬浮窗强监控"
+    }
+  ],
+  "history": [
+    {
+      "version": "1.2-1208",
+      "sha256": "36A1A6AFFB61F084860F89BC18A94AE317824B5A8C1BA0E12152D25E5C0BE1B4",
+      "date": "2026-12-19",
+      "signing": "release"
+    },
     {
       "version": "1.2-1622",
       "sha256": "2754DF36BC1A9414059A16760A0131C0C86F33FCA84C08E73091A4278D96117D",
-      "date": "2026-12-13"
+      "date": "2026-12-13",
+      "signing": "debug"
     },
     {
       "version": "1.1",
@@ -16,5 +48,15 @@
       "sha256": "7C0B39A0717749725ABE5B8C5A03371D42F4D9BC418B37BAAEE26A632E9CB183",
       "date": "2026-12-04"
     }
-  ]
+  ],
+  "extras": [
+    {
+      "name": "AxManagerLunak 3.0.0.r0",
+      "desc": "扩展模式依赖的二改版 AxManager",
+      "file": "downloads/AxManagerLunak-3.0.0.r0.apk",
+      "size": 6956203,
+      "sha256": "3CEA0D5F4DE16F98B7DA259A34D5FA4BBCBE70B422E8A2B7C47612E36D9E9191"
+    }
+  ],
+  "notice": "疾风反病毒完全开源、永久免费。若你是付费购买，请立即联系商家退款并向平台举报。"
 }
